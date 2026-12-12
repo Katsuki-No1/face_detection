@@ -10,6 +10,47 @@
 
 ## 2026-12-12
 
+<!-- dev-journal-entry:start id=r129-v4-c-full-ready-20261212 -->
+### 17:54 JST — V4全16,577顔でC単独の本学習経路を準備しGPU検証まで完了（本学習未開始）
+
+- ID: `r129-v4-c-full-ready-20261212`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- ユーザーの指示で本学習を開始せず準備のみ。楕円損失は楕円headのみに適用。Cの損失と顔貼付を維持して全顔を使うため、GT Head対応のない1,296顔は正規化を要する貼付位置・悪化罰則のみ除外。自然画像の位置と復元補助などを維持。
+
+実装:
+
+- scripts/r129_v4_c_inputs.py、r129_v4_c_dataset.py、r129_v4_c_engine.py、run_r129_v4_c.pyを追加。既存Cの4gate照合、全件照合、全例生成、単独学習・保存再開・GPU排他・OOM時の更新前バッチ再計算・毎epoch検証と早期終了・W&B連携。既定はcheckのみ。開始・再開は手動指定。自動予約なし。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- configs/training_plans/r129_v4_c_full_20261212.json。face_pose_v4_output2_v3_split_20261207の144動画train 16577顔、各epoch 88868例と1389更新、val検出1497顔・点教師1434顔。登録V4 FACEとDINO固定、Query epoch26 EMA、R129事前学習、楕円補正ゼロ初期化。seed42、AdamW LR0.0001・閾値0.001・WD0、warmup3後cosine、micro16×蓄積4。最大40、最小10、patience5、min_delta0.0001、型別F1（2対1対2、presence0.70、NME0.10）を使用。
+
+結果:
+
+- 本学習・test・W&B実送信はnot run。準備用の .venv/bin/python scripts/run_r129_v4_c.py preflight と check に成功。4/8/16は全て安全、各3計測更新19.11/29.38/37.73例毎秒、全件val 15.76/11.80/10.34秒。16でGPU最大7182MiB、46℃。推定39.4分/epochは短時間の計測からの概算。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- docs/r129_v4_c_full_20261212.md、outputs/diagnostics/r129_v4_c_full_20261212/{queries_verified,audit,batch_preflight,ready}.json。将来の本学習先 outputs/experiments/r129_v4_c_full_20261212 は未作成。
+
+検証と意図:
+
+- 既存Cの4gateと58依存SHAを照合。40epochの抽出計画・初回全88868例生成、32例の旧C画像・教師一致と損失一致、自然画像query対応16159/16577、val1497/1497。全microでGPU更新・全件val・checkpoint再開の重みとoptimizer一致。模擬中断再開を含む73テスト成功。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=r129-v4-c-full-ready-20261212 -->
+
 <!-- dev-journal-entry:start id=r129-v4-select-c-20261212 -->
 ### 17:35 JST — V4の復元器学習にCを採用し、楕円損失による更新を楕円headに限定
 
