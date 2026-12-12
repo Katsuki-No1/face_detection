@@ -52,20 +52,20 @@
 <!-- dev-journal-entry:end id=r129-diverse-gate-20261212 -->
 
 <!-- dev-journal-entry:start id=development-journal-main-auto-sync-20261212 -->
-### 13:41 JST — 開発日誌のみをGitHub mainへ同期する独立watcher設定
+### 13:42 JST — 開発日誌のみGitHub mainへ反映・更新時の独立自動同期を設定
 
 - ID: `development-journal-main-auto-sync-20261212`
-- 状態: `in_progress`
+- 状態: `completed`
 - 記録元: `ユーザー明示指示：開発日誌のみmainへ反映し更新時に自動同期`
 - Git: `409180b5711d` (`dirty`)
 
 #### 1. 設計意図・判断根拠
 
-- 日誌1ファイルのみを専用bare repositoryからmainの最新commitへ通常push。作業中occlusionブランチ・index・コード・学習processは操作しない。main側の独立した日誌編集は上書きせず停止する。
+- 専用bare repositoryで最新mainを親として日誌1ファイルのみ通常push。他コード・作業occlusionブランチ・index・学習processを操作しない。main側で日誌が独立編集された場合は上書き拒否。
 
 実装:
 
-- リポジトリ外 ~/.local/lib/face-detection-journal-sync/sync.py と ~/.local/state/face-detection-journal-sync/ に分離。systemd user path監視＋60秒再確認を設定予定。共有read lockはsnapshot中のみ保持し、書込中は待たずskip。
+- リポジトリ外 ~/.local/lib/face-detection-journal-sync/sync.py と ~/.local/state/face-detection-journal-sync/ に分離。systemd user pathで更新監視、60秒timerで未同期を再確認。user linger有効、WSL稼働中に動作。GPU不使用・低CPU優先度・writer lock待機なし。更新スクリプト自体は無変更。
 
 #### 2. 学習条件・学習結果
 
@@ -81,11 +81,11 @@
 
 出力:
 
-- mainにのみ存在した2項目を元の日付・時刻順でローカル日誌へ保全統合。初期両日誌のbackupを専用stateへ保存。
+- GitHub main初回commit738cc05a89ccc35385a0ba274667feb2a7eb2385。変更pathはdocs/development_journal.mdのみ。mainだけに存在した2項目を保全統合。初期日誌backup・tests/status/last_successを専用stateに保持。
 
 検証と意図:
 
-- 専用local Gitテスト7確認成功：日誌のみ差分、再実行no-op、元index不変、main他コード維持、writer待機なし、remote日誌競合拒否、不完全書込拒否。初回pushと自動起動の検証はこれから。
+- local Gitテスト7確認成功。専用path/timerがenabled/active。作業ブランチ・index SHAと日誌以外のtracked879ファイルSHAが作業前と一致。この日誌更新をwatcher実イベント検査に使用し、GitHubのblob一致と1ファイルdiffを最終確認する。
 
 #### 4. 結果に対するユーザーの考え・認識
 
