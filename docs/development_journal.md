@@ -10,6 +10,47 @@
 
 ## 2026-12-12
 
+<!-- dev-journal-entry:start id=v4-visibility-20261212 -->
+### 14:23 JST — 現行 v4 の特徴点の可視・遮蔽判定
+
+- ID: `v4-visibility-20261212`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 正解位置のある遮蔽点と欠損を分け、出力時の分類と未出力を含む評価を区別。
+
+実装:
+
+- 保存済み val/test の予測から型内対応を再計算し、SQLite と同じ判定式で集計。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- 再学習なし。v4 FACE 50 / Query 26、登録済み閾値固定。
+
+結果:
+
+- test 出力済み 4596 点の可視・遮蔽正解率 94.28%、遮蔽 783 点中 487 点を遮蔽と判定、483 点が位置も正解。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/evaluations/v4_vs_baseline_20261212/visibility_v4/report.md
+
+検証と意図:
+
+- 重みの登録 SHA と推論記録照合、予測と正解の SHA、既存集計の正解・出力・対応・位置正解数と一致確認。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=v4-visibility-20261212 -->
+
 <!-- dev-journal-entry:start id=promote-v4-local-baseline-20261212 -->
 ### 14:20 JST — ローカル baseline を V4 顔検出・楕円と V4 特徴点に切替
 
