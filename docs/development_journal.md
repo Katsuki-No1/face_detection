@@ -10,6 +10,47 @@
 
 ## 2026-12-12
 
+<!-- dev-journal-entry:start id=r129-abc-technical-gates-20261212 -->
+### 14:57 JST — 2面保持A/B/Cの更新接続・schema、GPU再開、8顔overfit通過
+
+- ID: `r129-abc-technical-gates-20261212`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 方向性attentionを入れず、共通の元特徴Xと0/1部分置換YでA顔単位・B型内点単位・C両面参照を確認する。選択方法や係数の最終決定に先立つ技術検査。small_scaleと本学習は起動不可。
+
+実装:
+
+- configs/training_plans/r129_view_gates_20261212.json、scripts/gate_r129_views.py、docs/r129_hard_replacement_20261212.md。V3 FACE楕円→顔crop keypoint、外部HEAD検出なし。共有R・閾値はYの位置等で更新、C入力はdetach、A/Bの品質推定器は独立。旧2回forwardでGPU復元後headの一部に微差を再現したため、独立した行を同時にheadへ入力する実装に変更。CPUで局所bilinear sampling、GPU排他、品質閾値変更なし。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- .venv/bin/python scripts/gate_r129_views.py schema / gpu_step / overfit。実験固定V3 trainの自然4・顔貼付4、seed42、FP32、固定DINOのfp16丸めを継承、R129とV3 Query EMAから複製。SHAはr129_separate_features_20261207.jsonと親contextで照合。AdamW各1e-4、保持閾値1e-3。初期閾値0.2、温度0.1、遮蔽重み3、悪化項1、教師改善BCE0.1、品質tau0.1。辞書は勾配更新後に正規化。8顔×32更新、W&Bなし、val/test未使用。
+
+結果:
+
+- CPU/GPUの5モジュール実更新、保存・再開時のloss/勾配norm/重み/optimizer一致。各方式の最低出力損失時A31更新81.48%減、B22更新76.17%減、C32更新88.49%減でNMEも低下し3方式通過。固定顔への適合に限り、優劣未判断。small_scale・本学習 not run。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/training_gates/r129_view_comparison_20261212/ 配下に初回schema・gpu_step/failure.jsonとtechnical_attempt/旧実装を保全。修正後batched/{schema,gpu_step,overfit}にreport/成功証跡。overfit/best.ptは平均損失最小の共通31更新目 SHA256 e9b7ff11941771574af718df516c65b2130996670b1841aa52061d52b36ad7d9。
+
+検証と意図:
+
+- 実画像SHA共通、固定状態不変、成功3件のreport/SHAと保存重み再読込、平均最小step一致を確認。tests/test_r129_view_gates.pyを追加、R129関連5ファイル45 tests成功。旧モデル・登録V4・本学習queueは変更なし。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=r129-abc-technical-gates-20261212 -->
+
 <!-- dev-journal-entry:start id=temporal-retention-v3-20261212 -->
 ### 14:55 JST — Temporalの検出器固定・Replay・勾配投影を実装し、3条件の技術確認に合格
 
