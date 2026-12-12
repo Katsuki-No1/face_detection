@@ -10,6 +10,47 @@
 
 ## 2026-12-12
 
+<!-- dev-journal-entry:start id=r129-diverse-gate-20261212 -->
+### 13:41 JST — R129分離モデルの自然データ拡張案と設計見直しによる中断
+
+- ID: `r129-diverse-gate-20261212`
+- 状態: `blocked`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 前回の少数例・同一変換の反復を避け、自然遮蔽のまま対象数・更新数を増やして各epochで変換を再生成する案。顔同士の重なりを指定した抽出や顔貼付は未導入。ユーザーの設計見直し指示で停止。
+
+実装:
+
+- configs/training_plans/r129_diverse_gate_20261212.json と scripts/run_r129_diverse_gate.py に独立した小規模条件を用意。scripts/audit_r129_diverse_gate.py inspect で画像内GT顔楕円の交差を集計。前後や遮蔽原因の確定には使えない。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- .venv/bin/python -u scripts/run_r129_diverse_gate.py。r129_separate_features_20261207.json のV3固定動画分割とmanifest・SHAを継承。固定DINO・V3 Query EMA best15・best_R.pt epoch129、separate adapterのみ。train 2048顔・val 512顔、20epoch/640更新予定、seed42、micro8/effective64、AdamW 1e-4 WD0.01、crop揺らぎ/色/反転/ぼかし。予測顔cropで型内対応の加重F1、presence0.70/NME0.10、改善幅0.0001。test未使用、W&Bなし。
+
+結果:
+
+- 8epoch分(256更新)の履歴保存後、9epoch中にSIGINT。初期F1 0.864213、途中最高epoch4 0.865710。中断のため合否未判定、採用なし。本学習・追加GPU評価はnot run。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/training_gates/r129_diverse_gate_20261212/separate/small_scale/{history.json,best.pt,interrupted.json,input_checks.json} に途中経過・アダプタ・停止記録とSHA・入力検査を保存。outputs/diagnostics/r129_diverse_gate_20261212.log および同名ディレクトリのoverlap.json。
+
+検証と意図:
+
+- 同一epoch再現・次epochで16/16画像変化。旧64顔中4顔、新2048顔中259顔で別の顔楕円と交差。PID7940と子の終了、KeyboardInterrupt、成功/失敗判定ファイルなしを確認。自動再開なし。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=r129-diverse-gate-20261212 -->
+
 <!-- dev-journal-entry:start id=development-journal-main-auto-sync-20261212 -->
 ### 13:41 JST — 開発日誌のみをGitHub mainへ同期する独立watcher設定
 
