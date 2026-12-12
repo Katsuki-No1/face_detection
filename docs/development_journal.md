@@ -10,6 +10,49 @@
 
 ## 2026-12-12
 
+<!-- dev-journal-entry:start id=temporal-attention-goals-20261212 -->
+### 13:50 JST — Temporal Attentionの3つの目的を記録
+
+- ID: `temporal-attention-goals-20261212`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 時系列的な揺れをなくすことで、keyframeを動画内の顔の動きに対応した最小限にする
+- 一瞬の誤検出や一瞬の見逃しなど、時系列的な矛盾をなくす
+- 遮蔽に対してロバストになる
+
+実装:
+
+- ユーザー指定の目的を設計書の冒頭に原文で記載した。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run（このエントリでは学習を実行していない）
+
+結果:
+
+- not run（目的の記録のみ）
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- docs/temporal_ellipse_20261125.md
+
+検証と意図:
+
+- 設計書に3項目を追記し、既存の学習・評価記録が変わっていないことを確認した。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=temporal-attention-goals-20261212 -->
+
 <!-- dev-journal-entry:start id=v4-paired-keypoints-20261212 -->
 ### 13:50 JST — v3・v4 の同一顔と同一切り抜きでの特徴点評価
 
