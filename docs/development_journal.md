@@ -10,6 +10,47 @@
 
 ## 2026-12-12
 
+<!-- dev-journal-entry:start id=r129-trainable-diagnosis-v4-20261212 -->
+### 19:00 JST — 方向別Messengerの置換範囲・教師欠落・方向間距離と勾配を切り分け
+
+- ID: `r129-trainable-diagnosis-v4-20261212`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 設計変更前に、保存した初期値とF1選択重みで置換領域・グループ化・教師勾配・人物混同を個別に診断。正解マスクによる介入は実運用の性能とは区別する。
+
+実装:
+
+- scripts/audit_trainable_views_v4.py、audit_trainable_inputs_v4.py、audit_paste_support_v4.py、report_trainable_diagnosis_v4.pyを追加。元の学習コード・設定・重みは未変更。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- 新規学習なし。g epoch1、B16/C16 epoch9、V4 val 512顔。学習時の貼付214例を再照合、位置と補助勾配を初期と最良重みで実効16の32バッチに再構成。別の貼付164顔で領域別に推論。testなし。
+
+結果:
+
+- 新規学習なし。最大被覆階級の教師は6/42。C16の方向間距離0.466→0.149、統合抑制でF1 87.220→86.398。C16は貼付外64.4%も置換し、そのうち教師類似度改善0.42%。正解貼付内だけ許可すると被覆点NMEがC16 9.664→9.250%、B16 9.664→9.455%。位置勾配に対する復元補助の比の中央値はC16初期0.76%、最良3.67%。まずpatch採用判定の教師設計を比較する案。実装・学習は未着手。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- docs/r129_trainable_diagnosis_v4_20261212.md、outputs/diagnostics/r129_trainable_views_v4_20261212/diagnosis/{gradient,missing,interventions,support,verified}.json、audit.png。
+
+検証と意図:
+
+- GPU排他で実行。固定重み・元予測・集計指標・貼付IDと被覆誤差を照合。自然の他顔内遮蔽15点中、同種可視点を持つ12点で他顔点の方に近い予測0。少数であり人物混同を一般に否定しない。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=r129-trainable-diagnosis-v4-20261212 -->
+
 <!-- dev-journal-entry:start id=r129-trainable-views-v4-20261212 -->
 ### 18:46 JST — V4でg統合型・B16・C16の復元器を顔貼付教師付きで更新して比較
 
