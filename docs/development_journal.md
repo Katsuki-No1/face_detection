@@ -10,6 +10,47 @@
 
 ## 2026-12-12
 
+<!-- dev-journal-entry:start id=temporal-retention-v3-20261212 -->
+### 14:55 JST — Temporalの検出器固定・Replay・勾配投影を実装し、3条件の技術確認に合格
+
+- ID: `temporal-retention-v3-20261212`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 追加の蒸留は保留。Aと同じV3 FACEから独立初期化。Bは検出器全体固定、Cは静止画Replay、DはCに共有検出器の動画勾配の投影を追加。既存Aと現行V4は変更なし。
+
+実装:
+
+- src/temporal_retention.py、scripts/run_temporal_retention.py、configs/training_plans/temporal_retention_v3_20261212.json。自動起動なし。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- 各条件 smoke と check。V3 FACE epoch30 EMA SHA256 5e17564ccf772a37b5c825614635ed0d93344e65fdb4757740a2ed782c9ba2d3、seed42、960 FP32、trainのみ13区間1815frame。C/DのReplayはV3 train限定、seed20261212、動画と同数、重み1。20epoch予定、動画effective16、AdamW 1e-4/1e-5、valなし。
+
+結果:
+
+- 本学習 not run。W&B runなし。5frame 4系列40更新の動画損失低下 B 27.31%、C 30.55%、D 30.59%。Dは9回投影。忘却・時系列安定性の評価は未実施。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- docs/temporal_retention_v3_20261212.md、outputs/diagnostics/temporal_retention_v3_20261212/{verified.json,replay_audit.json,tests.log,B,C,D}。各条件 smoke.json、check5/report.json・success.json。
+
+検証と意図:
+
+- Temporal関連41件成功。全動画4394顔・静止画16411枚24218顔を検査。各条件で16frame GPU2更新、固定state、初期同値、復元予測同値と5frame成功記録を照合。16frame microbatch選定は未実施。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=temporal-retention-v3-20261212 -->
+
 <!-- dev-journal-entry:start id=r129-view-comparison-20261212 -->
 ### 14:48 JST — 方向性attentionを除外した2面保持のA/B/C比較設計とCPU経路確認
 
