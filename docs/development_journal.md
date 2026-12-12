@@ -10,6 +10,47 @@
 
 ## 2026-12-12
 
+<!-- dev-journal-entry:start id=r129-directional-views-v4-20261212 -->
+### 18:31 JST — V4小規模学習での方向別A・B・Cとg統合・元特徴保持の比較
+
+- ID: `r129-directional-views-v4-20261212`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 本学習候補を判断するため、観測X、g統合、Xとg統合を両方保持するXg、0/1置換Y、通常A・B・C、8・16方向のA・B・Cを同じ顔と順序で比較。選択器の損失を除いた共通の最終予測損失を集計。楕円勾配なし。
+
+実装:
+
+- 独立したprepare_directional_views_v4、src/directional_views_v4.py、run_directional_views_v4、run_independent_views_v4、report_directional_views_v4を追加。V4全画面640とcrop256、貼付後再検出、対応失敗時は方向別X＋X。長軸3倍、吸収0.05、全ペア統合0.20、群内学習重み、置換閾値初期0.20。Aは顔、Bは点、Cは同時attention。方向なしA/Bは共通重み。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- V4 train 256顔、2通りの固定入力を交互に使用、各回自然149＋別動画顔貼付107。val 13動画の検出済み512顔。Query epoch26 EMAから開始。V4 DINO・R129・V3由来の方向別復元器は固定。headと群内重み、gまたは置換閾値、選択器を更新。seed42、AdamW、lr 1e-4、閾値と選択器1e-3、micro8/effective16、12epoch各192更新、型別F1最大の最初のepoch。診断のみ。W&B実送信、本学習、予約、testなし。
+
+結果:
+
+- 固定64顔の共通損失はg 0.3633→0.1613、B16 0.3753→0.1732だが検証損失は両方増加。最高F1はg 87.26%、B16 87.20%、Xg 87.08%、通常C 84.58%、学習前V4 88.19%。B16−gの動画単位95%区間−0.973〜+0.763ポイント。交差顔の遮蔽86点では同程度、他顔内の遮蔽15点ではB16のNME 0.03241対g 0.03578。方向別Aは最終候補採用率0%。保持の優位未確認。復元器も更新する以前のCとは条件が違う。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- docs/r129_directional_views_v4_20261212.md、configs/training_plans/r129_directional_views_v4_20261212.json、outputs/diagnostics/r129_directional_views_v4_20261212/{small,independent,paired.json,ablation.json,curves.png}。比較候補はB16とg。全件Cの準備は維持。
+
+検証と意図:
+
+- 関連110テスト成功。CPU/GPUの実更新、次更新の復元一致、13条件のbest再評価・保存予測・SHA照合、同一重みでの候補除去、対応動画bootstrap 1万回。通常Cのcheckも成功、production directoryなし。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=r129-directional-views-v4-20261212 -->
+
 <!-- dev-journal-entry:start id=r129-directional-c-connection-20261212 -->
 ### 18:06 JST — 方向別Messengerの復元候補をV4のCへ接続するCPU試作
 
