@@ -10,6 +10,47 @@
 
 ## 2026-12-12
 
+<!-- dev-journal-entry:start id=temporal-retention-40-20261212 -->
+### 15:16 JST — Temporal A〜Dを通算40epoch固定に変更
+
+- ID: `temporal-retention-40-20261212`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- ユーザー指定でAも含め4条件を40epochに統一。20epoch比較用の重みを各条件1件保持。
+
+実装:
+
+- configs/training_plans/temporal_retention_v3_20261212.json、scripts/run_temporal_retention.py、src/temporal_retention.py。Aは旧epoch20のAdamWと乱数を復元。B〜Dは新規。蒸留は保留。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- AはSHA256 246d9629759e30dac8e08e8a159d4e45695249d6158265adf27adf077c57e1cb から21〜40。B〜DはV3 FACE epoch30 EMAから1〜40。trainのみ1815frame、16frame、seed42、960 FP32、AdamW、effective16、LR 1e-4/1e-5。
+
+結果:
+
+- 本学習・バッチ候補比較はnot run。W&B起動なし。自動予約なし。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- docs/temporal_retention_v3_20261212.md、outputs/diagnostics/temporal_retention_v3_20261212/epoch40/verified.json、tests.log。
+
+検証と意図:
+
+- 46tests成功。全条件で16frame GPU試験2更新と5frame技術確認を実施。各成功記録とA原本SHA一致、Aの開始21とB〜Dの開始1、模擬訓練で20epoch保存と40epoch終了を確認。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=temporal-retention-40-20261212 -->
+
 <!-- dev-journal-entry:start id=r129-abc-technical-gates-20261212 -->
 ### 14:57 JST — 2面保持A/B/Cの更新接続・schema、GPU再開、8顔overfit通過
 
