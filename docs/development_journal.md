@@ -10,6 +10,47 @@
 
 ## 2026-12-12
 
+<!-- dev-journal-entry:start id=r129-patch-gate-v4-20261212 -->
+### 19:21 JST — C16のg型0/1採用判定とface query依存の検証
+
+- ID: `r129-patch-gate-v4-20261212`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 元特徴と異なることと復元の低品質を区別できるかを、距離帯を揃えて調べる。face queryは方向別attentionと候補重み付けに使用。採用判定器には直接付けない。
+
+実装:
+
+- 既存NaturalFeatureGateの構造を用い、X・R・座標・cosine距離から学習したlogitで0/1置換。教師は貼付内かつ教師へのcosine改善、貼付外重み0.1。範囲教師のみ、改善教師のみ、改善教師＋自然位置を比較。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- V4 C16 epoch9を維持、判定器のみ新規学習。256顔、固定2入力、対応する貼付139例。seed42、12epoch固定、AdamW lr0.001、micro8/実効16、BCE係数0.1、自然Wing可視1遮蔽3。貼付164顔と自然val512顔。
+
+結果:
+
+- 同じcosine距離帯での品質AUC 0.506→0.751、貼付外置換64.4→2.4%、被覆247点NME 9.664→9.338%。自然F1 87.220→85.932%、全遮蔽NME 4.218→4.288%、交差顔遮蔽86点は22顔改善22顔悪化。query特徴だけゼロで元C16のF1は86.959%。既定採用保留、本学習なし。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- docs/r129_patch_gate_v4_20261212.md、src/patch_adoption_gate.py、scriptsのprepare/train/verify_patch_gate_v4.py、outputs/diagnostics/r129_patch_gate_v4_20261212/。
+
+検証と意図:
+
+- 初回は親フラグ変更による予測不一致で比較前停止し保全。親の勾配フラグ維持、判定器だけに逆伝播。次更新の再現・親不変・全条件の直接推論一致・関連116テスト成功。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=r129-patch-gate-v4-20261212 -->
+
 <!-- dev-journal-entry:start id=r129-heavy-query-diagnosis-20261212 -->
 ### 19:08 JST — 重遮蔽42例のface query対応不成立と低スコア候補の診断
 
