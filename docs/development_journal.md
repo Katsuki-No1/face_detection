@@ -10,6 +10,47 @@
 
 ## 2026-12-12
 
+<!-- dev-journal-entry:start id=vitl-v4-fresh-detector-max100-20261212 -->
+### 20:36 JST — ViT-L候補を最大100epochへ変更、検証bestを長期保護
+
+- ID: `vitl-v4-fresh-detector-max100-20261212`
+- 状態: `in_progress`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- ユーザーの上限延長とbaseline候補の保存希望を反映。推論・比較用に検証bbox mAP最高のbest_val_map.ptを選び、再開用last.ptは通常の出力として維持する。現行V4の登録は維持。
+
+実装:
+
+- 旧70epochの親をGPU試験中に一時停止しGPU子の正常完了・全子終了確認後に終了。後続待機も停止。旧schema/gpu_stepと設定・ソース・dispatchをSHA付きでattempts/max70_before_user100に保全。新100epoch版で4gateを再認証。完了時は検証bestのみ別の保護パスにハードリンクし、設定とSHAを保存。自動削除対象外とAGENTS.mdに明記。別媒体のバックアップではない。定期epoch保存を無効化し、一時best_lossは本学習成功時に終了処理で整理する。既存の重みは削除せず保持。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- 凍結ViT-L、検出器の外部重みなし、最長100epoch、warmup3、flat45、以降100までcosine、Mosaicは最終20epochで停止。5epoch毎のval、最小20、patience6と既存の品質閾値は維持。後続は現行V4と比較し通常C→Temporal A〜D。
+
+結果:
+
+- 100epoch版schema通過、GPU検証中。本学習未開始。旧70epochは本学習未着手のまま終了。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/diagnostics/mal_alpha2_vitl16_no_wider_v4_20261212/followups/verified.json、queue/status.json、完了時retained_checkpoints/、configs/dinov3_deimv2/mal_alpha2_vitl16_no_wider_v4_20261212.yaml
+
+検証と意図:
+
+- 15tests成功。新親85024・待機85085と旧PID終了、入力SHA、GPUlease、実行中の設定と後続の認証確認。毎時確認にbest保護とホストDドライブ容量を追加。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=vitl-v4-fresh-detector-max100-20261212 -->
+
 <!-- dev-journal-entry:start id=vitl-v4-fresh-detector-20261212 -->
 ### 20:29 JST — WIDER転移を終了し、凍結ViT-Lと新規検出器でV4を開始
 
