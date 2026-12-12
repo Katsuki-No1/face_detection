@@ -10,6 +10,47 @@
 
 ## 2026-12-12
 
+<!-- dev-journal-entry:start id=vitl-v4-fresh-detector-20261212 -->
+### 20:29 JST — WIDER転移を終了し、凍結ViT-Lと新規検出器でV4を開始
+
+- ID: `vitl-v4-fresh-detector-20261212`
+- 状態: `in_progress`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- ViT-S用WIDERから移植した検出器を使わず、指定のDINOv3 ViT-L/16 LVD1689Mを凍結してV4で検出器全体を初期状態から学習する。現行V4との比較では初期化と凍結の差を明記する。
+
+実装:
+
+- 旧実行のPID/start/cwd/cmdline・SHA・グループ・チェックポイント書込み終了を確認。旧待機78934と旧overfitグループ77315のみ終了、旧重みとログ、before_superseded.jsonとsuperseded.jsonを保存。新worker81498と後続81595で再登録。学習の一時的なgate checkpointは空きが十分な場合のみtmpfsを使用し、選択重みをディスクへSHA照合保存。本学習はディスク保存。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- WIDER、COCO、旧V4の検出器チェックポイントと旧optimizer・gate重みの読込みなし。ViT-Lの12/18/24段目、V4の960・10906枚・seed0・実効16・MALα2・既存augmentation・最長70epochを保持。新4gate→本学習→V4検出比較→通常C→Temporal A〜D通算40epoch。開始前3500MiB以下は今回限定。GPU排他、VRAM90%/83℃、失敗停止・自動再試行なし。
+
+結果:
+
+- schema合格。GPU検証中。旧実行はoverfit途中でユーザー指定により終了。新本学習・最終比較は未実施。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- tools/run_vitl_v4_no_wider.py、scripts/queue_vitl_no_wider_20261212.py、scripts/queue_vitl_no_wider_followups_20261212.py、scripts/compare_vitl_no_wider_20261212.py、outputs/diagnostics/mal_alpha2_vitl16_no_wider_v4_20261212/{queue,followups}/、outputs/training_gates/mal_alpha2_vitl16_no_wider_v4_20261212/
+
+検証と意図:
+
+- ViT-L 368テンソル一致、凍結303154176パラメータ。検出器側625テンソル新規、転移0、学習対象11375719パラメータ。実GPUプロセスの解決済み設定と両workerの起動・署名・排他を確認、13テスト成功。既存の毎時確認先を更新。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=vitl-v4-fresh-detector-20261212 -->
+
 <!-- dev-journal-entry:start id=vitl-v4-freeze-and-followups-20261212 -->
 ### 20:24 JST — ViT-L/16凍結版のV4比較を開始、通常CとTemporal A〜Dを後続に登録
 
