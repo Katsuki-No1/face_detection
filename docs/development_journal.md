@@ -10,6 +10,47 @@
 
 ## 2026-12-12
 
+<!-- dev-journal-entry:start id=r129-face-overlap-20261212 -->
+### 13:47 JST — R129分離モデルに既存条件Cの別動画顔楕円貼付を接続・学習は保留
+
+- ID: `r129-face-overlap-20261212`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 対象人物の位置を維持したまま別の顔を手前に合成する。別動画train顔のGT楕円だけを拡張率1.0で切り抜く条件Cを再利用。HEAD矩形や人工形状とは別条件。旧Cのg/headは現構成にないためR129のseparateアダプタのみ更新する設計。損失変更は議論後。旧中断runの再開なし。
+
+実装:
+
+- configs/training_plans/r129_face_overlap_20261212.json と scripts/r129_face_overlap.py に認証済み旧runnerを変更せず独立したデータとepoch関数を追加。FollowupDatasetを再利用。教師は貼付先、隠した有効点はvisibilityだけを落とす。GT楕円径基準を現行の1.2×GT Head長辺基準へ戻す。全量時は条件Cのdraw_plan、小規模は対象固定・2epoch単位で自然:貼付=1:1、面積5階級、全欠損は自然のみ。valは既存の予測FACE crop。起動経路・予約・承認の追加なし。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- 学習 not run。V3固定split、train受け手24139、donor24218、seed42、想定小規模2048顔・val512・20epoch/640更新、micro8/effective64。初期R best129およびV3 Query EMAのパスとSHAはr129_separate_features_20261207.jsonを継承、両方固定。AdamW lr1e-4 WD0.01、型内1対1、2×Wing+0.1×presence BCE+0.1×visibility BCE。既存val typewise F1（presence0.70/NME0.10）。test未使用、W&Bなし。
+
+結果:
+
+- not run。GPU gate・小規模・本学習なし、採用判定なし。CPU検査でoptimizer.stepは0回。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- scripts/audit_r129_face_overlap.py と outputs/diagnostics/r129_face_overlap_20261212/input_audit.json に再現用検査・SHA・勾配・集計を保存。tests/test_r129_face_overlap.py にサンプリング・更新先の回帰検査を追加。
+
+検証と意図:
+
+- CUDA_VISIBLE_DEVICES= .venv/bin/python scripts/audit_r129_face_overlap.py。実画像2048件の貼付前後で対象座標、ラベル有無、正規化、別動画、面積を検査。自然1194（全欠損341含む）、貼付854（171/171/171/171/170）、うち513件で可視1036点が新たに遮蔽。5階級の実データで出力層に有限非ゼロ勾配、モデルSHA不変。全量は予定表のみ129810draw。tests/test_r129_face_overlap.py と tests/test_r129_separate_features.py 計22件成功。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=r129-face-overlap-20261212 -->
+
 <!-- dev-journal-entry:start id=v4-paired-detection-20261212 -->
 ### 13:43 JST — v3 と v4 の同一顔検出差・難易度構成の追加検査
 
