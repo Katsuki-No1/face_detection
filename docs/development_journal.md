@@ -10,6 +10,47 @@
 
 ## 2026-12-12
 
+<!-- dev-journal-entry:start id=r129-view-comparison-20261212 -->
+### 14:48 JST — 方向性attentionを除外した2面保持のA/B/C比較設計とCPU経路確認
+
+- ID: `r129-view-comparison-20261212`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 顔重なり・遮蔽で元特徴Xと0/1置換Yの両方を保持する効果を確かめる。A顔単位、B型内1対1で点単位、C各queryが2面全体を参照。X単独・Y単独と同一面の重複入力を対照に計画。方向別候補なし。
+
+実装:
+
+- docs/r129_hard_replacement_20261212.mdに比較手順を追記。src/r129_view_comparison.pyに独立試作。A/Bは共有位置品質の推定値で選択し、座標と状態を一緒に保持。Cは既存head複製のquery decoderのみ2面、局所補正はX。推論で教師なし。既存runnerと予約は変更せず。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run。V3 trainの顔貼付6例・seed42、固定R129およびV3 Query EMA（SHAはr129_separate_features_20261207.jsonとparent_contextで照合）。検査用閾値は入力距離中央値。位置品質推定器は未学習。val/test・GPU・W&B未使用。
+
+結果:
+
+- not run。CPU上でoptimizer更新0回。A/B/Cの性能比較、選定、学習ループ接続は未実施。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- scripts/audit_r129_view_comparison.py、outputs/diagnostics/r129_view_comparison_20261212/probe.json に検査条件・両入力勾配・由来SHAを記録。tests/test_r129_view_comparison.pyに選択と教師対応の回帰検査。
+
+検証と意図:
+
+- 品質教師の戻り値の受け取りを修正後、CUDA_VISIBLE_DEVICES= .venv/bin/python scripts/audit_r129_view_comparison.py 成功。重複入力でA/Bは単独と完全一致、Cは許容誤差内で一致。全4層512token、XとYの両方へ有限非ゼロ勾配。R129関連4ファイル36テスト成功。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=r129-view-comparison-20261212 -->
+
 <!-- dev-journal-entry:start id=r129-hard-replacement-20261212 -->
 ### 14:39 JST — 元特徴とpatch単位の0/1置換特徴を2面で保持する設計・CPU試作
 
