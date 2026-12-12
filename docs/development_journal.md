@@ -10,6 +10,49 @@
 
 ## 2026-12-12
 
+<!-- dev-journal-entry:start id=promote-v4-local-baseline-20261212 -->
+### 14:20 JST — ローカル baseline を V4 顔検出・楕円と V4 特徴点に切替
+
+- ID: `promote-v4-local-baseline-20261212`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- ユーザー指定。旧 V3 をスナップショットへ保存。配布モデルや既存実験は独立に保持。
+
+実装:
+
+- 現行登録と SQLite 推論を V4 に更新。左右なしの点情報を記録。比較専用 canonical v2 の FACE キャッシュを新規作成。Temporal 旧推論に V3 登録を分離。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- 新規学習なし。v4 FACE epoch50、Query epoch26、EMA。V4 検証閾値 0.356201171875 / 0.69775390625。
+
+結果:
+
+- 既存の V4 test F1 顔 96.13%、点 94.82%。同一顔比較では点の総合 F1 はほぼ同等。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- configs/model_registry/local_baseline.yaml
+- configs/model_registry/history/local_baseline_20261012_before_v4_promotion.yaml
+- outputs/diagnostics/promote_v4_baseline_20261212/completion.json
+
+検証と意図:
+
+- 68 tests 成功。val/test キャッシュ照合。実画像 5 点の座標差 0 px、既定の動画推論 16 枚で 16 顔 80 点、SQLite 整合性確認。Temporal epoch20 CPU 復元・契約一致。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=promote-v4-local-baseline-20261212 -->
+
 <!-- dev-journal-entry:start id=temporal-preservation-survey-20261212 -->
 ### 14:00 JST — 少量の動画教師でフレーム単位の顔検出を維持する方法の文献調査
 
