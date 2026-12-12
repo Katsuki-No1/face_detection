@@ -10,6 +10,47 @@
 
 ## 2026-12-12
 
+<!-- dev-journal-entry:start id=r129-v4-paired-20261212 -->
+### 17:23 JST — V4でCと顔楕円損失の勾配を伝える条件を同一初期値で比較
+
+- ID: `r129-v4-paired-20261212`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- V3での追加更新の影響を除くため同一のV4 FACE、Query EMAとR129から開始し、同じ入力と更新数で比較。両方で楕円headを学習し、楕円損失の復元器・置換判定への勾配をCでは止め、jointでは係数1で伝える。同じ重みでX＋XとX＋Yの推論も比較。
+
+実装:
+
+- scripts/r129_v4_data.pyでV4のGT Head正規化と全画面queryを照合。scripts/gate_r129_v4.pyで対照実験、scripts/report_r129_v4.pyで対応評価。初回並列逆伝播のGPU再開で微小差が出たため旧記録を保全。直列で各3回の一致を確認し基準不変の新gateを実施。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- configs/training_plans/r129_v4_paired_20261212.json、.venv/bin/python scripts/r129_v4_data.py {prepare,queries} と scripts/gate_r129_v4.py {schema,gpu_step,overfit,small_scale}。face_pose_v4_output2_v3_split_20261207のtrain 2048顔、val 13動画512顔。登録V4 FACE best_val_map、Query epoch26 EMA、V3由来best_R.pt epoch129。初期重みSHAは設定と各context.json参照。seed42、各20epoch 640更新、micro8/実効64、AdamW 1e−4、置換閾値1e−3、WD0、可視1/遮蔽3、顔貼付17070/40960。型別加重F1（2対1対2、NME0.10、presence0.70）最高、初期から0.0001以上改善。W&Bなし。gateのみ、本学習とtestはnot run。
+
+結果:
+
+- 4gate合格。固定V4 / C epoch8 / joint epoch2の順にF1 88.192/87.513/87.352%、遮蔽469点NME 4.060/4.213/4.272%、楕円IoU 76.566/78.088/77.847%。全交差67顔のIoU 74.614/77.605/77.092%。同一重みの復元入力による差は交差顔でC +0.041pt、joint −0.116pt。他顔内の遮蔽15点は5動画11顔のみ。固定cropでの補正、検出漏れとAPは対象外。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- docs/r129_v4_paired_20261212.md、outputs/training_gates/r129_v4_paired_20261212/serial_backward/small_scale/{C/C.pt,joint/joint.pt,report.json,history.json}。outputs/diagnostics/r129_v4_paired_20261212/{paired_validation.json,ellipse_groups.json,paired_predictions.npz,learning_curves.png,technical_attempts}。
+
+検証と意図:
+
+- R129関連9ファイル64テスト成功。CPU・GPU再開一致、固定8顔loss低下90.5/91.3%、4個の選択時点重みの再評価一致、hashと動画単位bootstrap 10000回・全顔IoU再集計を照合。固定V4には変更なし。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=r129-v4-paired-20261212 -->
+
 <!-- dev-journal-entry:start id=r129-geometry-gates-20261212 -->
 ### 16:27 JST — Cに顔楕円の位置・形状損失を追加した4段階gateと前回Cの対応比較
 
