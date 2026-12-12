@@ -10,6 +10,47 @@
 
 ## 2026-12-12
 
+<!-- dev-journal-entry:start id=r129-abc-small-scale-20261212 -->
+### 15:29 JST — R129の2面保持A/B/C small_scale完了・自然遮蔽と顔重なりを比較
+
+- ID: `r129-abc-small-scale-20261212`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 方向性attentionなし。各方式の初期F1改善をgate判定に使用。2面保持の効果は選択epochで元特徴X、部分置換Y、固定V3、CでのX+XとY+Yと比較する。登録V4は変更しない。
+
+実装:
+
+- configs/training_plans/r129_views_small_20261212.json、scripts/gate_r129_views_small.py、scripts/report_r129_views_small.py、tests/test_r129_views_small.py。前段3gateの認証後、共通GPUロック待機と空き判定を経て.venv/bin/python -u - から同runnerのexecuteを1回実行。再現入口 .venv/bin/python scripts/gate_r129_views_small.py。重複起動・自動retry・本学習経路なし。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- 旧V3固定split、FACE楕円→顔crop keypoint。seed42、R129とV3 Query EMAから新規開始、SHAはr129_separate_features_20261207.jsonを継承。登録V4やoverfit重みは使用せず。2,048顔×20epoch、micro8/effective64、640更新、顔楕円貼付17,070例/40,960例、5階級均等。head/R/品質推定器AdamW 1e-4、閾値1e-3、初期0.2、温度0.1、自然遮蔽重み3。V3予測crop固定512顔・24動画、GT Head 1.2max正規化、型内1対1、presence0.70、NME0.10、2:1:2加重F1。各方式の初期比+0.0001以上。W&Bなし、testと本学習 not run。
+
+結果:
+
+- 3方式通過。固定V3 F1 86.421%、A epoch17 85.654%、B epoch17 85.925%、C epoch18 86.306%。C遮蔽点NME 4.498%、X+X 4.641%、固定V3 4.838%。別顔楕円内の遮蔽は10顔14点でC 5.546%、固定V3 5.053%、改善未確認。初期比の通過と優位性は分けて解釈。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/training_gates/r129_view_comparison_20261212/batched/small_scale/ のreport.json、history.json、success.json、各best.pt・paired.npz。重みSHA256 {'A': 'e6974ef95e77a066c5f1e54a4edf4287748359b838a4d309b9e61c02a8d2ed96', 'B': 'b0b9b148a2f267e1023f6b755870d5249c475257023385ab7b1aeb073e61e0b5', 'C': '2428818b3de641769f4a062962ca059c8c7c6286af0bffb777bf12416b8f64c2'}。outputs/diagnostics/r129_views_small_20261212/paired_summary.json、validation.png。docs/r129_hard_replacement_20261212.md更新。
+
+検証と意図:
+
+- 保存した各best再読込と同一val指標、入力SHA・選択epoch・640更新・前段記録照合。動画単位10,000回の対応bootstrap。GPU観測最大3,611MiB、46℃。R129関連6ファイル49 tests成功。グラフ目視確認。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=r129-abc-small-scale-20261212 -->
+
 <!-- dev-journal-entry:start id=temporal-retention-40-20261212 -->
 ### 15:16 JST — Temporal A〜Dを通算40epoch固定に変更
 
