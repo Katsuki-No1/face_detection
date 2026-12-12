@@ -10,6 +10,47 @@
 
 ## 2026-12-12
 
+<!-- dev-journal-entry:start id=r129-geometry-only-v4-20261212 -->
+### 19:49 JST — face queryに依存しない16方向復元器と重遮蔽の学習環境
+
+- ID: `r129-geometry-only-v4-20261212`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 重遮蔽で貼付後の対象query照合に失敗しても教師を使えるように、GT由来の揺らぎ付きcrop楕円を方向基準にする。再検出とface projection、群内の顔query加算を除外。自然検証は予測楕円。検出漏れ自体の解決は範囲外。
+
+実装:
+
+- 全画面640、crop256、長軸3倍、16方向。別動画顔をcropと全画面に同じ幾何で投影。見切れ等で教師が消える場合は対象と階級を維持し可視側に再配置。V4 DINOとR129 codecを固定し既存d16初期値から復元分岐・位置・方向を学習する経路とC16接続を追加。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- 本学習、予約、testなし。貼付事前学習案は各面積階級8614例、初回43070例、対象15213顔。seed42、AdamW 1e-4、micro4実効16、12epoch案。最良方向の被覆patch MSE＋cosineで復元器のみ更新。実更新は技術検証のみ。
+
+結果:
+
+- 旧比較の貼付139/214から214/214例で直接教師を利用可能。80〜100%の同一42例で6→42例、被覆点19→136点、各例で非ゼロのcode勾配。初回43070例の生成確認。686例で可視側へ再配置。val合成64顔×5階級320例の初期復元損失0.44946、自然val512顔の有限出力。改善評価は未実施。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- docs/r129_geometry_only_v4_20261212.md、configs/training_plans/r129_geometry_only_v4_20261212.json、src/geometry_only_recovery.py、scriptsのgeometry_only_v4_data.py・run_geometry_only_v4.py・fit_geometry_only_v4.py、outputs/diagnostics/r129_geometry_only_v4_20261212/{audit,ready,schedule_verified,gpu/supervision}.json。
+
+検証と意図:
+
+- 関連121tests、保存・次更新CPU/GPU一致、固定部分不変、12epochの抽出seed検証、固定valマスク再生成一致、既存通常C check成功。初回の見切れによる教師消失の再現をattemptsへ保存。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=r129-geometry-only-v4-20261212 -->
+
 <!-- dev-journal-entry:start id=r129-patch-gate-v4-20261212 -->
 ### 19:21 JST — C16のg型0/1採用判定とface query依存の検証
 
