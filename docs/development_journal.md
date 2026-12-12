@@ -10,6 +10,47 @@
 
 ## 2026-12-12
 
+<!-- dev-journal-entry:start id=r129-face-query-geometry-20261212 -->
+### 15:41 JST — 顔楕円の位置・形状とkeypoint位置から共有復元器へ勾配を接続
+
+- ID: `r129-face-query-geometry-20261212`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 復元特徴の教師がない自然画像でも、検出した同じ顔の楕円GTと点GTを利用する。全画面V3 FACE/ellipse → 検出楕円由来の共通crop DINO・R → 並列の顔楕円補正とkeypoint補正。外部HEAD検出・方向制限なし。既存Cの切断された置換側から復元器への勾配経路を新しいモデルで有効化。分類勾配はRへ流さない。
+
+実装:
+
+- src/r129_face_query_geometry.py、configs/training_plans/r129_face_query_geometry_20261212.json。元特徴と採用patch置換特徴を両headで共有。224次元の観測face queryで2面を参照、crop正規化座標の中心・長短半径・角度radを残差補正。楕円は中心5・軸5・角度1・36点輪郭2、軸比1.05未満で直接角度を除外。自然の点Wingは可視1・遮蔽3、欠損除外。楕円と点の外側係数各1。教師ありは既存の復元用位置・特徴・辞書損失に楕円を追加。原検出・DINOは固定。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- CUDA_VISIBLE_DEVICES= .venv/bin/python scripts/check_r129_face_query_geometry.py。旧V3 train自然遮蔽3動画3顔、seed42、256crop 1.25倍、V3 FACE EMA epoch30と2面C gate epoch18 SHA2428818b3de641769f4a062962ca059c8c7c6286af0bffb777bf12416b8f64c2。補正層ゼロ初期化からCPU上で補正headのみ1更新、次に共同1更新の技術検査。AdamW 1e-4 WD0。学習run・GPU gate・val/test not run。W&Bなし。
+
+結果:
+
+- 初回はゼロ初期化のためRへの楕円勾配ゼロ。補正層1更新後のR勾配ノルムは楕円合計0.000571、点1.148。5損失独立に有限非ゼロ、採用435/768patch。係数は暫定で、勾配の大きさや精度の経時変化は未評価。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/diagnostics/r129_face_query_geometry_20261212/cpu_check.jsonに対象ID・query index・各勾配・ソースSHA。tests/test_r129_face_query_geometry.py。検査後は重みを保存しない。旧gate・V4登録・実行予約は変更なし。
+
+検証と意図:
+
+- CPUで非採用patchの復元特徴勾配ゼロ、Rに入る合成勾配が位置と楕円の和に一致、固定state不変とR更新を確認。関連7ファイル55テスト成功。全点欠損で楕円のみ、楕円欠損で点のみ、教師有無、相似変換、分類分離を検査。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=r129-face-query-geometry-20261212 -->
+
 <!-- dev-journal-entry:start id=r129-abc-small-scale-20261212 -->
 ### 15:29 JST — R129の2面保持A/B/C small_scale完了・自然遮蔽と顔重なりを比較
 
