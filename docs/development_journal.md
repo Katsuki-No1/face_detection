@@ -10,6 +10,47 @@
 
 ## 2026-12-12
 
+<!-- dev-journal-entry:start id=cvat-batch-fees-by-owner-20261212 -->
+### 20:17 JST — CVAT修正版9タスクの担当者別単価計算
+
+- ID: `cvat-batch-fees-by-owner-20261212`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 完了印のある9件をwbqyq165に集計。HEAD3%以上・顔楕円と点1%以上の既定単価を適用。
+
+実装:
+
+- task17_wbは元task IDが欠落し、同名ZIPかつ全300画像属性一致で照合。修正版ID2521524を保持。画像269の目は包含顔楕円に対応するHEADで1.084%となり1円を計上。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run（このエントリでは学習を実行していない）
+
+結果:
+
+- not run（学習結果なし）
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/diagnostics/cvat_revision_fees_batch_20261212/ に集計・監査・明細・担当者文面を保存。
+
+検証と意図:
+
+- 2700枚を過去60タスク12759枚とRGB画素で照合して重複0。既出タスクなし。全料金行とZIP SHAを確認。近接楕円は一意の最小コスト割当。9件計16591円。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=cvat-batch-fees-by-owner-20261212 -->
+
 <!-- dev-journal-entry:start id=r129-geometry-only-v4-20261212 -->
 ### 19:49 JST — face queryに依存しない16方向復元器と重遮蔽の学習環境
 
