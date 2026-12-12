@@ -10,6 +10,47 @@
 
 ## 2026-12-12
 
+<!-- dev-journal-entry:start id=r129-heavy-query-diagnosis-20261212 -->
+### 19:08 JST — 重遮蔽42例のface query対応不成立と低スコア候補の診断
+
+- ID: `r129-heavy-query-diagnosis-20261212`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- patch単位の特徴採用と、貼付後に本人のqueryが対応するかを分離。強い遮蔽で低スコア候補に対応可能なものが残るか検査。
+
+実装:
+
+- scripts/diagnose_v4_heavy_query.pyで同じ貼付画像とバッチを再生成。診断process内だけ候補の下限を0.001に下げて各閾値でGT楕円・貼付楕円と一対一で照合。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- 追加学習なし。V4の面積80〜100%級42例、登録設定と既存重みは保持。
+
+結果:
+
+- 標準0.3562では検出0件の画像はなく、対象割当なし32例、曖昧4例、対応6例。閾値0.2/0.1/0.05/0.01/0.001で幾何対応8/9/16/26/25件。候補の人物性・推論精度は未確認。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/diagnostics/r129_trainable_views_v4_20261212/diagnosis/query_threshold_heavy.json
+
+検証と意図:
+
+- 標準閾値の件数、元の対応フラグと対応query特徴一致を確認。低閾値結果を学習用教師に流用していない。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=r129-heavy-query-diagnosis-20261212 -->
+
 <!-- dev-journal-entry:start id=r129-trainable-diagnosis-v4-20261212 -->
 ### 19:00 JST — 方向別Messengerの置換範囲・教師欠落・方向間距離と勾配を切り分け
 
