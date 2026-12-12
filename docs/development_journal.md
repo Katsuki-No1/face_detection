@@ -10,6 +10,47 @@
 
 ## 2026-12-12
 
+<!-- dev-journal-entry:start id=r129-trainable-views-v4-20261212 -->
+### 18:46 JST — V4でg統合型・B16・C16の復元器を顔貼付教師付きで更新して比較
+
+- ID: `r129-trainable-views-v4-20261212`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 固定復元器の前回と同じ入力と順序を使い、元特徴保持と統合の違いを自然遮蔽と追加の顔貼付で評価。キーポイント予測時は教師を使用しない。楕円損失なし。
+
+実装:
+
+- R129のMessenger・encoder・decoder・辞書を更新。方向別は既存16方向重みの分岐を並列化し、毎回再グループ化。貼付前DINO教師で有効な最良方向を顔ごとに選び、被覆点/他点の位置と被覆patchの既存MSE・cosine・VQ補助損失を適用。自然は可視1・遮蔽3の位置。g/閾値は位置のみ。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- V4 train 256顔、2種入力交互、各epoch自然149＋別動画顔貼付107。貼付教師は対象queryと領域を確認できた69＋70例に統一。V4 FACE・DINO固定、Query epoch26 EMA、R129、方向別はV3 small_scale best。各12epoch・192更新、seed42、AdamW、lr 1e-4、選択器と閾値1e-3、micro8/実効16。自然val 13動画の検出済み512顔で型別F1最大の最初のepoch。単一seed。W&B外部送信・本学習・予約・testなし。
+
+結果:
+
+- F1/遮蔽469点NMEはg epoch1 87.182%/4.103%、B16 epoch9 86.975%/4.271%、C16 epoch9 87.220%/4.218%。学習前V4 88.192%/4.060%。C16−g F1は+0.038ポイント、動画95%区間−0.834〜+1.210。自然遮蔽重視ならg。新規貼付164顔の247被覆点ではB16とC16が約9.66%、gが10.06%。教師への復元cosineはgだけ改善。選択時C16の追加面数は平均8.80→2.85。保持優位の結論は保留。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- docs/r129_trainable_views_v4_20261212.md、configs/training_plans/r129_trainable_views_v4_20261212.json、src/trainable_views_v4.py、scriptsのprepare/run/probe/report_trainable_views_v4.py、outputs/diagnostics/r129_trainable_views_v4_20261212/{small,paired.json,probe.json,curves.png}。
+
+検証と意図:
+
+- 初回の評価時にローカル変数名が衝突し更新前に停止。attemptsに保全して修正後CPUとGPUから再確認。113テスト成功、教師からの勾配・辞書更新・次更新の再現、固定state、最良重み再読込時の全予測一致、動画bootstrap1万回。既存Cのcheck成功。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=r129-trainable-views-v4-20261212 -->
+
 <!-- dev-journal-entry:start id=r129-directional-views-v4-20261212 -->
 ### 18:31 JST — V4小規模学習での方向別A・B・Cとg統合・元特徴保持の比較
 
