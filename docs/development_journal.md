@@ -10,6 +10,48 @@
 
 ## 2026-12-12
 
+<!-- dev-journal-entry:start id=v4-paired-detection-20261212 -->
+### 13:43 JST — v3 と v4 の同一顔検出差・難易度構成の追加検査
+
+- ID: `v4-paired-detection-20261212`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 同じ画像の新旧正解顔を互いに唯一の IoU 0.30 以上で対応。各版の正解と共通中心診断を分離。後者は平均枠長辺 25% 以内。
+
+実装:
+
+- 既存予測を使用。共通 0.33 と val で未対応予測数を揃えた閾値を固定。動画群単位で 2 万回再標本化。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- 学習・昇格なし。v3 顔 epoch30、v4 顔 epoch50。
+
+結果:
+
+- test 対応 1238 顔。各版枠で v4 のみ37 対 v3 のみ4。中心判定かつ val 未対応数調整で26対16、再現率差 +0.81pt、95%区間 −0.21〜+1.95。改善例あり、全体差は未確定。v3 既存 Recall 収録93.16% 対 補充待ち90.72%。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/evaluations/v4_vs_baseline_20261212/paired_faces/comparison.md
+- outputs/evaluations/v4_vs_baseline_20261212/paired_faces/test.html
+
+検証と意図:
+
+- 元画像と予測 SHA、v3 の顔ごとの判定再現差 0、各分割の計数と HTML 参照を検査。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=v4-paired-detection-20261212 -->
+
 <!-- dev-journal-entry:start id=r129-diverse-gate-20261212 -->
 ### 13:41 JST — R129分離モデルの自然データ拡張案と設計見直しによる中断
 
