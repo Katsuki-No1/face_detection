@@ -8,6 +8,49 @@
 
 <!-- development-journal-entries -->
 
+## 2026-12-13
+
+<!-- dev-journal-entry:start id=vitl-v4-fresh-detector-100-training-start-20261213 -->
+### 00:23 JST — ViT-L凍結・WIDERなしのV4本学習開始
+
+- ID: `vitl-v4-fresh-detector-100-training-start-20261213`
+- 状態: `in_progress`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 指定LVD1689MのViT-L/16を凍結し、検出器は新規初期化。V4での比較候補として検証bestを保護する。
+
+実装:
+
+- 既存の認証済み専用キューが4gate通過後、00時18分50秒JSTにtrainへ移行。通常CとTemporal A〜DはV4比較完了待ち。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- 最大100epoch、micro16、累積1。val mAPで最小20epoch、patience6、min_delta0.0005。
+
+結果:
+
+- overfit200更新でloss45.8853→19.8605。small_scale256更新の16epochでval bbox mAP 0.000273→0.343468、楕円mAP 0.195520。本学習の評価は未完了。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/training_gates/mal_alpha2_vitl16_no_wider_v4_20261212、outputs/diagnostics/mal_alpha2_vitl16_no_wider_v4_20261212/queue、outputs/experiments/mal_alpha2_vitl16_no_wider_v4_20261212
+
+検証と意図:
+
+- 両gateでDINOの368テンソル一致、queueとfollowupsの起動SHAと実プロセス、実行中のproduction設定、W&B事前検証成功を確認。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=vitl-v4-fresh-detector-100-training-start-20261213 -->
+
 ## 2026-12-12
 
 <!-- dev-journal-entry:start id=vitl-v4-fresh-detector-max100-20261212 -->
