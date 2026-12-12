@@ -10,6 +10,47 @@
 
 ## 2026-12-12
 
+<!-- dev-journal-entry:start id=temporal-preservation-survey-20261212 -->
+### 14:00 JST — 少量の動画教師でフレーム単位の顔検出を維持する方法の文献調査
+
+- ID: `temporal-preservation-survey-20261212`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 顔の動きに必要なキーだけを残すことと、瞬間的な誤検出・見逃しの抑制を優先する。検出能力の忘却は検証対象。
+
+実装:
+
+- 顔検出器全体を固定し、軌跡ごとに形状と採否を分けて補正する案を整理。実装変更なし。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run（このエントリでは学習を実行していない）
+
+結果:
+
+- not run（文献調査のみ）
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- docs/temporal_attention_research_20261212.md
+
+検証と意図:
+
+- 論文の対象、凍結範囲、教師の有無と適用限界を整理し、現行実装とメモ内のローカル参照先を照合。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=temporal-preservation-survey-20261212 -->
+
 <!-- dev-journal-entry:start id=temporal-attention-goals-20261212 -->
 ### 13:50 JST — Temporal Attentionの3つの目的を記録
 
