@@ -10,6 +10,47 @@
 
 ## 2026-12-12
 
+<!-- dev-journal-entry:start id=r129-geometry-gates-20261212 -->
+### 16:27 JST — Cに顔楕円の位置・形状損失を追加した4段階gateと前回Cの対応比較
+
+- ID: `r129-geometry-gates-20261212`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 遮蔽時に復元教師のない自然画像でも、楕円と点位置の両方の誤差を復元器と置換判定へ伝える。前回と同じcropで比較するため再cropはせず、人物対応が曖昧な学習例は楕円教師のみ除外した。方向制限なし。
+
+実装:
+
+- scripts/r129_geometry_data.py、r129_geometry_val.pyで貼付後の全画面検出と検証512顔のqueryを照合。scripts/gate_r129_geometry.pyで固定検出器・DINO、Xと0/1置換Yを共有する並列headを検証。scripts/report_r129_geometry_gate.py、compare_r129_geometry_inputs.pyで動画対応比較と同一重みの入力差を確認。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- configs/training_plans/r129_geometry_gate_20261212.json、.venv/bin/python scripts/gate_r129_geometry.py {schema,gpu_step,overfit,small_scale} を順に実行。V3固定train 2048顔、val 24動画512顔。初期値 outputs/training_gates/r129_view_comparison_20261212/batched/small_scale/C/best.pt（epoch18、SHA256 2428818b3de641769f4a062962ca059c8c7c6286af0bffb777bf12416b8f64c2）。seed42、20epoch 640更新、micro8/実効64、AdamW 1e−4・閾値1e−3、WD0、貼付17070/40960。位置と楕円1対1、自然画像の可視と遮蔽1対3。型別加重F1（目鼻口角2対1対2、NME 0.10、presence 0.70）最大、改善0.0001以上。W&Bなし。ゲートのみ、本学習とtestはnot run。
+
+結果:
+
+- 4gate合格。固定8顔で損失89.1%減。追加4epochを選択。F1 86.306→86.731%（差の95%区間−0.289〜+1.233pt）。遮蔽515点NME 4.498→4.568%、他の顔楕円内の遮蔽14点5.546→5.634%。楕円IoU 64.699→65.033%、半径誤差低下・角度誤差増加。Xを2面でもIoU 65.067%。追加更新も含むため楕円損失単独の効果は未確定。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- docs/r129_geometry_gate_20261212.md、outputs/training_gates/r129_geometry_20261212 の各reportとsmall_scale/best.pt（SHA256 522980c1ea3fcadf28080b64f20006e421d869d7d7333375d01d51866ad580c5）、outputs/diagnostics/r129_geometry_gate_20261212/{paired_validation.json,input_controls.json,learning_curves.png}。
+
+検証と意図:
+
+- R129関連8ファイル60テスト成功。CPU/GPUの更新再現、固定重みと各gate SHA照合、前回Cと選択重みの再評価一致、同じ検証顔の動画単位bootstrap 10000回を検査。自然画像で楕円勾配79/80回非ゼロ（初回ゼロ初期化）。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=r129-geometry-gates-20261212 -->
+
 <!-- dev-journal-entry:start id=r129-face-query-geometry-20261212 -->
 ### 15:41 JST — 顔楕円の位置・形状とkeypoint位置から共有復元器へ勾配を接続
 
