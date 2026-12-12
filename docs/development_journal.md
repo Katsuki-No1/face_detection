@@ -10,6 +10,47 @@
 
 ## 2026-12-12
 
+<!-- dev-journal-entry:start id=vitl-v4-freeze-and-followups-20261212 -->
+### 20:24 JST — ViT-L/16凍結版のV4比較を開始、通常CとTemporal A〜Dを後続に登録
+
+- ID: `vitl-v4-freeze-and-followups-20261212`
+- 状態: `in_progress`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 既存V4 FACEと同じ条件でViT-L凍結とWIDER転移の組合せを検証。現行モデルを保持。V4からの継続なし。ViT-L自体のWIDER事前学習は行っていない。サイズ・凍結・移植条件が同時に変わる。
+
+実装:
+
+- 指定LVD1689M 8aa4cbddの368テンソル完全一致。12/18/24段目の1024chとSTAを結合し224chへ。WIDER EMAの616テンソルを完全移植、1x1射影3組は細部64/128/128chのみ継承しDINO側は新規。楕円head新規。tools/run_vitl_v4_freeze.py、scripts/compare_vitl_v4_20261212.py、scripts/queue_vitl_freeze_20261212.py、scripts/queue_vitl_followups_20261212.py。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- V4 960、seed0、実効16、最大70epoch、valで選択し現行epoch50と同じV4 testで顔と楕円を比較。今回限り開始時3500MiB以下4回、GPU排他と90%/83℃を維持。比較完了後に通常C（楕円lossなし）、V3 Temporal A継続21〜40、B/C/D各1〜40を直列実行。失敗停止、自動再試行なし。geometry-only版は準備のみ。
+
+結果:
+
+- schemaとgpu_step成功。micro4/8/16安全、16を選択。overfit進行中。本学習・最終比較は未実施。micro8の訓練128枚、8更新、val先頭64枚96顔でbbox mAPはV4 ViT-S更新0.595350、ViT-L凍結0.000191。初期のWIDER転移性能に大差があり、原因や収束後の優劣は未確定。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/diagnostics/mal_alpha2_vitl16_frozen_v4_20261212/{queue,followups}/、outputs/training_gates/mal_alpha2_vitl16_frozen_v4_20261212/、比較予定 outputs/evaluations/mal_alpha2_vitl16_frozen_v4_20261212/comparison.md
+
+検証と意図:
+
+- 新規5テストと関連52件成功。旧pending_models_tests_then_training.yamlのmessenger_codebook_weighted16_schema_gate依存順で既存1件失敗。専用worker PID77315と後続78934の起動、hashとlease確認。毎時結果確認設定。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=vitl-v4-freeze-and-followups-20261212 -->
+
 <!-- dev-journal-entry:start id=cvat-batch-fees-by-owner-20261212 -->
 ### 20:17 JST — CVAT修正版9タスクの担当者別単価計算
 
