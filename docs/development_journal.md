@@ -10,6 +10,47 @@
 
 ## 2026-12-12
 
+<!-- dev-journal-entry:start id=r129-hard-replacement-20261212 -->
+### 14:39 JST — 元特徴とpatch単位の0/1置換特徴を2面で保持する設計・CPU試作
+
+- ID: `r129-hard-replacement-20261212`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 周囲の輪郭・余白をheadに残すため、元特徴Xを保持し、2枚目だけ採用した復元patchで置換。共有headの独立2予測を試作。最終選択単位、教師改善項の採否と係数は未決定。
+
+実装:
+
+- docs/r129_hard_replacement_20261212.md、src/r129_hard_replacement.py。cosine距離と学習可能な閾値、順伝播は0/1、逆伝播は閾値のみsigmoid微分で近似。遮蔽重視の位置・同一GT悪化・貼付有効領域での教師類似度改善BCEを分けて返す。既存runnerや学習設定の変更なし、新しい学習ループには未接続。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run。CUDA_VISIBLE_DEVICES= .venv/bin/python scripts/audit_r129_hard_replacement.py によるCPU確認。既存V3 train、seed42、条件C、固定R129とV3 Query EMA。重みSHAと入力はr129_separate_features_20261207.jsonとparent_contextで照合。距離中央値・温度0.1・遮蔽重み3は検査専用。val/test/W&B未使用。
+
+結果:
+
+- not run。6顔1536patchで元特徴保持と置換の完全一致、閾値へ3項すべて有限非ゼロ勾配。1顔は貼付と有効画素の交差が0で教師項を除外。5階級の有効例も確保。精度の検証なし。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/diagnostics/r129_hard_replacement_20261212/probe.json に対象ID・勾配・patch数・ソースSHA。tests/test_r129_hard_replacement.py に両極端と部分置換、勾配、教師・対応の検査。
+
+検証と意図:
+
+- CPU診断成功、実モデルoptimizer更新0回。tests/test_r129_hard_replacement.py、tests/test_r129_face_overlap.py、tests/test_r129_separate_features.py の計32件成功。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=r129-hard-replacement-20261212 -->
+
 <!-- dev-journal-entry:start id=v4-visibility-20261212 -->
 ### 14:23 JST — 現行 v4 の特徴点の可視・遮蔽判定
 
