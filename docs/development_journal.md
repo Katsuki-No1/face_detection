@@ -10,6 +10,47 @@
 
 ## 2026-12-12
 
+<!-- dev-journal-entry:start id=r129-directional-c-connection-20261212 -->
+### 18:06 JST — 方向別Messengerの復元候補をV4のCへ接続するCPU試作
+
+- ID: `r129-directional-c-connection-20261212`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 前回の方向別復元・対応patchのcode cosine距離・全ペア統合を利用し、異なるグループの特徴を混ぜず各候補を元特徴とペアで読む。旧gの重み付き混合をCの0/1置換に変更しX＋Xも保持する。楕円損失は楕円headだけに伝搬。
+
+実装:
+
+- 独立したsrc/r129_directional_c.pyを追加。各候補のX＋Yを既存の2面headに個別に渡す。顔単位selectorはGTをforwardに使わず、学習時に型内対応済みの位置誤差（可視1・遮蔽3）で教師を作る案を試作。グループ重みと選択器は未学習。V4実データの全画面DINO・crop座標統合、貼付教師の損失経路、閾値選定、性能比較は未実施。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run（このエントリでは学習を実行していない）
+
+結果:
+
+- not run。CPUの合成特徴による接続検査のみ。GPU、gate、学習開始・予約、test評価なし。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- scripts/check_r129_directional_c.py、tests/test_r129_directional_c.py。入力はdirectional_recovery_20261207のV3由来d8・d16 small_scale bestとr129_v4_paired_20261212のC epoch8。新たな重み・性能評価出力なし。
+
+検証と意図:
+
+- CPUでチェックポイントSHAとstrict load、全画面40×40とcrop16×16、face query 224次元、半径3倍。動作確認の閾値0で元特徴を含め9/17候補が出力。位置勾配・楕円勾配の分離、空方向、無効領域、グループ重み等を確認。関連106テスト成功。準備済みC単独のcheck成功、本学習先なし。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=r129-directional-c-connection-20261212 -->
+
 <!-- dev-journal-entry:start id=r129-v4-c-full-ready-20261212 -->
 ### 17:54 JST — V4全16,577顔でC単独の本学習経路を準備しGPU検証まで完了（本学習未開始）
 
