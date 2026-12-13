@@ -10,6 +10,48 @@
 
 ## 2026-12-13
 
+<!-- dev-journal-entry:start id=vitl-wider100-v4-cpu-preparation-20261213 -->
+### 15:31 JST — ViT-L WIDER 凍結から v4 全層更新への準備と多人数対策
+
+- ID: `vitl-wider100-v4-cpu-preparation-20261213`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 過去の高密度画像による負荷増大への対策。100顔上限で画像単位に選別、採用画像のラベル全数と負例を保持。
+
+実装:
+
+- 新規の2段階手動実行、WIDERの高密度128画像と通常経路を確認。実行中のキューやベースラインは変更なし。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- GPU 実行・予約なし。WIDER は凍結・bbox 40 epoch、v4 は全層更新・楕円 100 epoch が上限。実効16、val の bbox mAP で早期終了。
+
+結果:
+
+- 本学習は未開始。CPU の検証専用一時重みで転送確認、アダプタ 12638 枚 101449 顔、候補数最大500。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- tools/run_vitl_wider100_v4.py
+- outputs/diagnostics/vitl_wider100_v4_20261213/ready.json
+
+検証と意図:
+
+- CPU で入力 960 / 100 顔の実データ逆伝播成功、全368 DINOテンソル不変。v4 縮小 320 の先頭・末尾ブロックと楕円 head の勾配を確認。関連 28 tests 成功。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=vitl-wider100-v4-cpu-preparation-20261213 -->
+
 <!-- dev-journal-entry:start id=vitl-v4-fresh-100-comparison-20261213 -->
 ### 13:38 JST — ViT-L凍結版の本学習・V4比較完了、通常Cの本学習開始
 
