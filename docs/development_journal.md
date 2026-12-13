@@ -10,6 +10,47 @@
 
 ## 2026-12-13
 
+<!-- dev-journal-entry:start id=vitl-v4-fresh-100-comparison-20261213 -->
+### 13:38 JST — ViT-L凍結版の本学習・V4比較完了、通常Cの本学習開始
+
+- ID: `vitl-v4-fresh-100-comparison-20261213`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 同じV4 test 860枚1303顔で各valの最大F1閾値を固定。現行ViT-S更新・WIDER初期化と、ViT-L凍結・検出器新規初期化の比較。サイズ単独の効果は判定できない。登録は変更なし。
+
+実装:
+
+- 実装変更なし
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- ViT-Lの選択はval bbox mAP。epoch60で早期終了し、best30を保護。
+
+結果:
+
+- 現行V4→ViT-Lのtestでbbox mAP 75.118→74.924%、楕円mAP 60.025→61.240%、顔F1 96.135→96.161%。未検出47→38、FP54→63。通常Cは12時57分開始、Temporal A〜Dは待機。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/evaluations/mal_alpha2_vitl16_no_wider_v4_20261212/comparison.md、outputs/diagnostics/mal_alpha2_vitl16_no_wider_v4_20261212/retained_checkpoints/retention.json、outputs/experiments/r129_v4_c_full_20261212/progress.json
+
+検証と意図:
+
+- キュー完了とtraining_success、retentionと保護重み、比較表とsuccessのSHA、同じtestアノテーションを照合。best SHA256 9cb3ad77da659364f899768e7e221685cb3ef2635d03ec661c73ac023eb5b882。通常Cの実プロセスと進行確認。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=vitl-v4-fresh-100-comparison-20261213 -->
+
 <!-- dev-journal-entry:start id=vitl-v4-fresh-detector-100-training-start-20261213 -->
 ### 00:23 JST — ViT-L凍結・WIDERなしのV4本学習開始
 
