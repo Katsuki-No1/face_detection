@@ -8,6 +8,49 @@
 
 <!-- development-journal-entries -->
 
+## 2026-12-16
+
+<!-- dev-journal-entry:start id=temporal-v3-on-v4-val-20261216 -->
+### 15:03 JST — V3初期化TemporalのV4 valフレーム単位評価
+
+- ID: `temporal-v3-on-v4-val-20261216`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 前後画像の利用効果と、初期検出器・正解楕円の違いを分ける。顔検出のみの非カスケード。
+
+実装:
+
+- 全992枚で1枚入力とTemporal層を外した検出器を検証。連続映像と対応が確認できた5動画183枚で前7枚・後8枚を追加。V3の旧ラベルでも同一予測を再集計。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- 追加学習 not run。Temporal V3 A〜D epoch 40、V3と現行V4のFACEを共通960 letterbox FP32、bbox IoU 0.50、score 0.33で評価。
+
+結果:
+
+- V4 valの183枚でV4 F1 95.05%、A 89.47%、B 81.91%、C 88.93%、D 88.21%。前後を足した差の動画単位95%区間は各条件で0を含む。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/evaluations/temporal_v4_val_20261216/{report.md,metrics.json,metrics_v3labels.json,inference.json,bypass.json,alignment.json}
+
+検証と意図:
+
+- 抜粋動画192枚のうち区間端9枚を除外。800枚は連続映像なし。現行V4の推論と同条件の保存値についてもmAPの再現を確認。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=temporal-v3-on-v4-val-20261216 -->
+
 ## 2026-12-13
 
 <!-- dev-journal-entry:start id=vitl-wider100-v4-cpu-preparation-20261213 -->
