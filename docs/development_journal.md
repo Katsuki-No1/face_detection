@@ -8,6 +8,50 @@
 
 <!-- development-journal-entries -->
 
+## 2026-12-17
+
+<!-- dev-journal-entry:start id=temporal-v4-acd-20261217 -->
+### 02:03 JST — V4 FACE初期化でTemporal A・C・Dの学習を開始
+
+- ID: `temporal-v4-acd-20261217`
+- 状態: `in_progress`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 旧V3とV4の顔枠の違いを除き、V4の検出能力の維持と時系列学習を比較する。非カスケードの全画面FACE・楕円のみ。HEAD・keypointなし。現行ローカルbaselineを維持。
+
+実装:
+
+- scripts/audit_temporal_v4.py で入力を検査。scripts/run_temporal_v4.py がV4専用の新規初期化と検証を担当。V3の継続処理や旧重みは変更しない。scripts/queue_temporal_v4.py register → supervise。GPU排他、開始時2500MiB以下など4回確認、失敗時は後続停止。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- configs/training_plans/temporal_retention_v4_20261217.json。3条件ともV4 FACE epoch 50 EMA（SHA 68969eec857895ba25f9dace32c4440f5a85422a6ffd53a49bddd01912eee4e0）から開始。Temporal・AdamW新規、DINO固定、seed 42、FP32、960正方形の余白付きリサイズ、過去7枚・対象・未来8枚。LR Temporal 1e-4、検出器1e-5、weight decay 0.01、grad clip 1、実効16、40 epoch固定。train専用、val選択・早期終了なし。
+- Aは編集済み13区間1,815フレーム、4,394顔のみ。CとDはさらにV4 train 10,906枚・16,577顔を共通のシャッフル順で各epoch 1,815枚、静止画損失の係数1。静止画はTemporal層を通さず、Dは衝突時に共有検出器の動画勾配を射影。追加augmentationなし。
+
+結果:
+
+- 実データ5フレーム40更新の損失低下 A 35.21%、C 35.72%、D 35.67%、Dで17回射影。Aはmicro 2で本学習開始、W&B v4bs8grt。初回の正例を含む更新を確認。C・D本学習は順次待機。精度評価は未実施。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/diagnostics/temporal_retention_v4_20261217/audit.json、tests.log、queue/{dispatch,launch,status,start_verified}.json にデータ・テスト・起動照合を記録。epoch40/{A,C,D}/check5/report.json がゲート結果。train16/{preflight_attempts,progress}.json と history/ が学習記録。保存先は同ディレクトリのlast.pt、review.pt、comparison_epoch20.pt。完走前は未作成のものあり。
+
+検証と意図:
+
+- 関連43テスト成功、V4 train全画像のSHA一致、val/testとの画像SHA・動画ID重複なし。全条件で初期state一致、動画教師4,394顔を変換後も保持、楕円損失から各部の勾配あり、凍結層不変、GPUで保存・再読込を確認。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=temporal-v4-acd-20261217 -->
+
 ## 2026-12-16
 
 <!-- dev-journal-entry:start id=temporal-v3-on-v4-val-20261216 -->
