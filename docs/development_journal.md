@@ -10,6 +10,47 @@
 
 ## 2026-12-19
 
+<!-- dev-journal-entry:start id=temporal-motion-reboot-20261219 -->
+### 12:27 JST — PC再起動のためTemporal Bをepoch 3保存後に手動停止
+
+- ID: `temporal-motion-reboot-20261219`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- ユーザー指定で学習とキューを停止。自動再開なし。
+
+実装:
+
+- Bのepoch 3全114更新を保存した後、次epochの入力準備中に対象の学習PIDだけへSIGINT。ワーカーも終了。中断によるfailedの生ログは保全し、状態をpaused_for_user_rebootに記録。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- Bは3/40epoch、計342更新。C〜Eはgate通過済み、本学習未開始。
+
+結果:
+
+- 再開位置はBのepoch 4先頭。再開時は既存出力へ新規学習を実行せず、認証付き再開処理でoptimizer・乱数も復元する。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/diagnostics/temporal_motion_v4_20261219/reboot_pause_20261219/{epoch003.pt,verified.json,checkpoint_verified.json}、B/train/last.pt、W&B cpbtdn0k。
+
+検証と意図:
+
+- CPUで重み601テンソルとoptimizer 383状態、CPU側乱数復元、CUDA乱数保存、SHA一致を確認。学習・ワーカー・CUDAプロセスなし、GPUロック解放。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=temporal-motion-reboot-20261219 -->
+
 <!-- dev-journal-entry:start id=temporal-motion-v4-start-3500-20261219 -->
 ### 12:11 JST — Temporal B〜Eが全16gateを通過、B本学習の動画と静止画の更新を確認
 
