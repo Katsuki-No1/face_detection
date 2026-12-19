@@ -10,6 +10,47 @@
 
 ## 2026-12-19
 
+<!-- dev-journal-entry:start id=temporal-face-confidence-20261219 -->
+### 17:28 JST — 後段1層で前後合計2秒の全330候補から顔の信頼度だけを補正
+
+- ID: `temporal-face-confidence-20261219`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 一瞬の誤検出と遮蔽時の見逃しの両方を検証できるよう、時間方向のSelf-Attentionの出力を符号付きlogit残差とする。前段3層と通常のDecoderを切り離し、前段の形状学習を維持する。
+
+実装:
+
+- src/temporal_face_confidence.py に補正前候補の取得、中心時刻の行に限定した時系列Attention、既存MALと孤立損失の接続を追加。既存B〜Eの全16gate記録と損失設定を再照合。前段の一階差1・二階差0.5、孤立1を維持。新条件はGPUキュー未登録。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=6 .venv/bin/python -B scripts/check_temporal_face_confidence.py。V4 FACE epoch50 EMA、未学習の時空間Cross-Attention3層、前段固定。seed42、動画trainの36〜86番から中央60〜62の3枚を同一条件で2更新、24fps、±1秒、他48枚×330候補。AdamW LR 1e-4、ゼロ初期化のスコア残差。val選択・W&Bなし。
+
+結果:
+
+- CPU接続確認。MAL 0.73623→0.73350。実区間の孤立項は両回0、単発FP減少は未検証。2更新目にAttentionへの非ゼロ勾配を確認。GPU gate・本学習・精度比較はnot run。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- docs/temporal_face_query_design_20261219.md、outputs/diagnostics/temporal_face_query_20261219/conf_cpu.json。
+
+検証と意図:
+
+- 15テスト成功。実データで初期logitとBBox・楕円の一致、前段に勾配がないこと、後処理を確認。孤立した誤検出の合成例でスコアを下げる向きの勾配を確認。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=temporal-face-confidence-20261219 -->
+
 <!-- dev-journal-entry:start id=temporal-face-query-three-layers-20261219 -->
 ### 17:20 JST — 方式Bの時空間Cross-Attentionを3層で試作し、動画・静止画のCPU更新を検証
 
