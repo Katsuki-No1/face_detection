@@ -10,6 +10,47 @@
 
 ## 2026-12-19
 
+<!-- dev-journal-entry:start id=temporal-v4-c20-residual-20261219 -->
+### 09:58 JST — C20のTemporal残差強度とスケール別の特徴量を評価
+
+- ID: `temporal-v4-c20-residual-20261219`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 同一のV4 C20で残差の強度だけを変え、特徴の変化とフレーム単位の検出精度の関係を確認。非カスケード全画面FACE・楕円モデルでbboxのみ採点。
+
+実装:
+
+- 対象フレームの元特徴Xに注目。時間方向Attentionの出力射影後のΔを直接取得し、X+αΔをencoderへ入力。全スケール共通7条件と個別に有効・無効にした6条件。前回と同じV4 val 5動画183枚・286顔。960角letterbox FP32、過去7枚・対象・未来8枚。余白を除いた位置の224チャンネルごとのL2ノルム比とcosineを平均。今回の推論のみ3,500MiBで開始可、GPU排他と稼働時の上限を維持。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- 追加学習 not run。outputs/diagnostics/temporal_retention_v4_20261217/epoch40/C/train16/comparison_epoch20.pt、SHA fd1a4afaa99024b329da1ea2ecd2449bdec78dddb88a29fc214fcea55f87c49e。閾値の登録変更・test選択なし。
+
+結果:
+
+- bbox IoU 0.50、score 0.33 でのF1はα=0 96.39%、α=0.1 97.39%、α=0.25 97.19%、α=0.5 94.08%、α=0.75 92.70%、α=1 89.93%、α=1.25 85.05%。全体の残差/元特徴ノルム比とcos(X,Δ)は120角 1.2983 / +0.0148、60角 0.8741 / +0.0284、30角 1.4163 / +0.0370。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/evaluations/temporal_c20_alpha_20261219 の report.md、metrics.json、features.json、frame_stats.json、inference.json。実行は run.py → metrics.py → report.py。
+
+検証と意図:
+
+- 全位置でX+Δの実装出力一致を確認。α=0と1は前回の共通閾値の集計と一致、α=1の全予測も一致。動画単位1万回の対応あり再抽出区間を記録。時系列揺れ・楕円形状・キーポイントは未評価。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=temporal-v4-c20-residual-20261219 -->
+
 <!-- dev-journal-entry:start id=temporal-v4-acd-eval-20261219 -->
 ### 09:43 JST — V4初期化Temporal A・C・Dのepoch 20と40をV4 valで比較
 
