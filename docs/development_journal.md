@@ -40,7 +40,7 @@
 
 出力:
 
-- overlay/compare_model/part01_temporal_c20_alpha010_20261219/{started,inference,review,verified}.json、predictions.jsonl。動画とCSVはC:/Users/佐藤/.codex/visualizations/2026/11/25/01a2112c-1663-70a2-9096-8d6cd206bd35/part01_c20_010/
+- overlay/compare_model/part01_temporal_c20_alpha010_20261219/{started,inference,review,verified}.json、predictions.jsonl。動画3本とCSVは同じディレクトリに移動。全4ファイルのSHA-256一致を確認し、移動元の今回分を削除。
 
 検証と意図:
 
