@@ -11,7 +11,7 @@
 ## 2026-12-19
 
 <!-- dev-journal-entry:start id=temporal-motion-v4-reboot-resume-20261219 -->
-### 12:58 JST — Temporal Bの第4エポックから本学習再開、後続C・D・Eを再登録
+### 12:58 JST — Temporal Bの第4エポックから本学習再開、後続C・D・Eの待機を確認
 
 - ID: `temporal-motion-v4-reboot-resume-20261219`
 - 状態: `in_progress`
@@ -30,7 +30,7 @@
 
 条件:
 
-- configs/training_plans/temporal_motion_v4_20261219.json。V4 FACE epoch50 EMA、固定DINO。Bはreboot_pause_20261219/epoch003.pt (SHA256 c1673761e63c7d998d8b70c64a4e894a2105d0355f6c0fc0532cda83af66f147) から4〜40、C〜Eは1〜40。seed42、960、micro4/実効16、AdamW 時系列1e-4・検出器1e-5、wd1e-4ではなく設定値0.01。動画train 1815フレーム・4394顔およびV4 train 10906枚から毎epoch 1815枚、静止画係数1。epoch20・最終を固定比較し、valによるbest選択なし。
+- configs/training_plans/temporal_motion_v4_20261219.json。V4 FACE epoch50 EMA、固定DINO。Bはreboot_pause_20261219/epoch003.pt (SHA256 c1673761e63c7d998d8b70c64a4e894a2105d0355f6c0fc0532cda83af66f147) から4〜40、C〜Eは1〜40。seed42、960、micro4/実効16、AdamW 時系列1e-4・検出器1e-5、weight decay 0.01。動画train 1815フレーム・4394顔およびV4 train 10906枚から毎epoch 1815枚、静止画係数1。epoch20・最終を固定比較し、valによるbest選択なし。
 
 結果:
 
