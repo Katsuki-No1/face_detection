@@ -10,6 +10,47 @@
 
 ## 2026-12-19
 
+<!-- dev-journal-entry:start id=temporal-spatiotemporal-design-20261219 -->
+### 11:39 JST — Temporalの時系列損失と、未来の顔検出から遮蔽区間へ戻る設計案
+
+- ID: `temporal-spatiotemporal-design-20261219`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 短期は移動先へAttentionを向ける。長期は未来と過去の一次検出を追加queryとして使い、対象時刻の未検出からも回復できる構成を検討。GTに沿う実際の動きと短い正例を保護する。
+
+実装:
+
+- 設計メモと既存動画trainの区間内track_id集計のみ。モデル・重み・キューは変更なし。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- 新規の学習・推論は未実施。
+
+結果:
+
+- 同じIDの3連続点4,317組、20フレーム差3,659組、中心移動の90パーセンタイル115.61px。1フレームだけの正解も1本。遮蔽ラベルがないため再出現件数は不明。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- docs/temporal_v4_spatiotemporal_20261219.md、outputs/diagnostics/temporal_design_20261219/{audit.py,pair_summary.json}
+
+検証と意図:
+
+- Cの学習計画とmanifestのSHA一致、区間境界内の組に限定。損失係数、参照間隔、候補数は未決定。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=temporal-spatiotemporal-design-20261219 -->
+
 <!-- dev-journal-entry:start id=temporal-part01-baseline-audit-20261219 -->
 ### 11:21 JST — part01のV4重みの照合と、楕円形状・時系列安定性の切り分け
 
