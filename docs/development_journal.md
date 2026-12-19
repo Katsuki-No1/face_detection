@@ -11,10 +11,10 @@
 ## 2026-12-17
 
 <!-- dev-journal-entry:start id=temporal-v4-acd-20261217 -->
-### 02:03 JST — V4 FACE初期化でTemporal A・C・Dの学習を開始
+### 02:03 JST — V4 FACE初期化でTemporal A・C・Dの学習
 
 - ID: `temporal-v4-acd-20261217`
-- 状態: `in_progress`
+- 状態: `completed`
 - 記録元: `Codex`
 - Git: `409180b5711d` (`dirty`)
 
@@ -35,13 +35,13 @@
 
 結果:
 
-- 実データ5フレーム40更新の損失低下 A 35.21%、C 35.72%、D 35.67%、Dで17回射影。Aはmicro 2で本学習開始、W&B v4bs8grt。初回の正例を含む更新を確認。C・D本学習は順次待機。精度評価は未実施。
+- 実データ5フレーム40更新の損失低下 A 35.21%、C 35.72%、D 35.67%、Dで17回射影。12月19日00時47分JST、全条件40 epoch・4,560更新完了。A micro2、C・D micro4。動画lossはA 21.015→8.846、C 21.308→9.228、D 21.395→9.257。C・D各72,600枚の静止画を併用。Dの勾配射影は2,215回。W&B A v4bs8grt、C tx7nqh92、D nolmu817。学習中のvalなし。
 
 #### 3. 出力・検証・可視化
 
 出力:
 
-- outputs/diagnostics/temporal_retention_v4_20261217/audit.json、tests.log、queue/{dispatch,launch,status,start_verified}.json にデータ・テスト・起動照合を記録。epoch40/{A,C,D}/check5/report.json がゲート結果。train16/{preflight_attempts,progress}.json と history/ が学習記録。保存先は同ディレクトリのlast.pt、review.pt、comparison_epoch20.pt。完走前は未作成のものあり。
+- outputs/diagnostics/temporal_retention_v4_20261217/audit.json、tests.log、queue/{dispatch,launch,status,start_verified}.json にデータ・テスト・起動照合を記録。epoch40/{A,C,D}/check5/report.json がゲート結果。train16/{preflight_attempts,progress}.json と history/ が学習記録。保存先は同ディレクトリのlast.pt、review.pt、comparison_epoch20.pt。queue/completion.jsonの全証跡のSHAと各条件の40件の履歴、初期モデルおよび20・40 epochの重みの一致を検証。
 
 検証と意図:
 
