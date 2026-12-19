@@ -10,6 +10,47 @@
 
 ## 2026-12-19
 
+<!-- dev-journal-entry:start id=temporal-face-query-three-layers-20261219 -->
+### 17:20 JST — 方式Bの時空間Cross-Attentionを3層で試作し、動画・静止画のCPU更新を検証
+
+- ID: `temporal-face-query-three-layers-20261219`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 遠距離のFace Queryを短期の顔候補と画像パッチに加え、同じ入力を3層にわたって参照する。追加の時間方向Self-Attentionは保留。単発FP対策は通常300候補・追加30候補を両方確認できるDecoder後のスコア補正を次の比較案とした。
+
+実装:
+
+- src/temporal_face_query.py のJointTemporalQueries、QueryWindows、QueryDetectorを追加。224次元8ヘッド・FFN896、学習可能な30候補、近距離16枚の30×30パッチと近距離16＋遠距離10枚の上位3候補、共通Softmax。既存の本学習と独立したCPU試作。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=4 .venv/bin/python -B scripts/check_temporal_face_query.py。configs/training_plans/temporal_motion_v4_20261219.json のseed42、V4 FACE epoch50 EMA、DINO・一次検出固定、960、動画trainのindex 60〜63とV4 trainの0〜3、各4枚を同じ条件で2回、AdamW 時間層1e-4・検出器1e-5、weight decay 0.01。既存の時系列整合・孤立誤検出損失を使用。val選択・W&Bなし。
+
+結果:
+
+- CPU動作確認で動画loss_total 35.8634→30.2858。検出精度と単発FPへの効果は未評価。GPU gate・本学習はnot run。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- docs/temporal_face_query_design_20261219.md に3層版と後段・前段の比較案、outputs/diagnostics/temporal_face_query_20261219/cpu_joint_checked.json に勾配・候補数・推論件数を記録。
+
+検証と意図:
+
+- CPUで3層の更新、Face Queryとパッチの非ゼロ勾配、固定backbone維持、動画330・静止画300候補、教師なし推論4枚を確認。tests/test_temporal_face_query.pyとtests/test_temporal_motion.pyの9件成功。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=temporal-face-query-three-layers-20261219 -->
+
 <!-- dev-journal-entry:start id=temporal-face-query-design-20261219 -->
 ### 17:05 JST — 対象時刻の学習可能なQueryで、近距離の画像と顔候補を一緒に参照する方式Bを優先
 
