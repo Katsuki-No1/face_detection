@@ -52,20 +52,20 @@
 <!-- dev-journal-entry:end id=temporal-multipoint-followup-20261219 -->
 
 <!-- dev-journal-entry:start id=checkpoint-cleanup-approval-20261219 -->
-### 17:40 JST — 不要checkpointの削除候補25件を整理・ユーザー承認待ち
+### 17:54 JST — 承認済み不要checkpoint25件の削除完了・R129と保護best保持
 
 - ID: `checkpoint-cleanup-approval-20261219`
-- 状態: `in_progress`
-- 記録元: `ユーザー：baseline等を除く未使用重みの削除。追加指定：その前に許可を取る。`
+- 状態: `completed`
+- 記録元: `ユーザー明示承認：旧WIDER転移試行と提示済み削除候補、bestを保持したlast削除を許可`
 - Git: `409180b5711d` (`dirty`)
 
 #### 1. 設計意図・判断根拠
 
-- 削除は未実施。現行baseline、明示保持V3/ViT-L best、TemporalとR129の候補・実行中/待機中依存、事前学習重みを保持。用途不明モデルと特徴cacheは保留。
+- 提示済み25件だけを対象とし、R129、現行・旧baseline、ViT-L保護best、学習ログ・設定・特徴キャッシュを保持。
 
 実装:
 
-- 読み取りで重みのpath/サイズ/inode/link数と現行registry・20261219 dispatchの明示参照を確認。中止済みViT-L移植4、完了ViT-L gate2とlast1、旧Query gate12、失敗Co-DINO6の計25件24.323GiBを候補一覧化。
+- 専用外部スクリプトで対象のサイズ/inode/mtime/SHA・非symlink・単一hardlink・参照依存・使用中FDを検査後、非再帰unlink。学習source/config/queueとGPU処理は変更なし。
 
 #### 2. 学習条件・学習結果
 
@@ -81,11 +81,13 @@
 
 出力:
 
-- reports/checkpoint_cleanup_pending_approval_20261219T084001Z.json と同名.md。deletion_authorized=false、deleted_files=0。
+- reports/checkpoint_cleanup_pending_approval_20261219T084001Z.json
+- reports/checkpoint_cleanup_predelete_20261219.json
+- reports/checkpoint_cleanup_deleted_20261219.json
 
 検証と意図:
 
-- Temporal motion学習とV4 triplet/R129 C後続待機を確認。GPU操作・process変更なし。削除時は明示承認を確認し、候補の同一性・依存・共有leaseを再検査して競合時は停止する。
+- 25件の不存在、割当容量26116669440 bytes（24.323 GiB）の解放、保護57ファイルのstat一致・主要11ファイルのSHA一致を確認。稼働・待機6プロセスのPID/start_ticks継続を確認。
 
 #### 4. 結果に対するユーザーの考え・認識
 
