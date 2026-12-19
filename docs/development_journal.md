@@ -8,6 +8,49 @@
 
 <!-- development-journal-entries -->
 
+## 2026-12-19
+
+<!-- dev-journal-entry:start id=temporal-v4-acd-eval-20261219 -->
+### 09:43 JST — V4初期化Temporal A・C・Dのepoch 20と40をV4 valで比較
+
+- ID: `temporal-v4-acd-eval-20261219`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- フレーム単位の顔検出を保つことが目的。現行ローカルV4 FACEと比較し、前後フレーム入力の効果と、学習後の検出器単体の性能を分けて測る。非カスケードの全画面顔検出・楕円予測でbboxのみ評価。
+
+実装:
+
+- 前回と同じ13動画992枚・1,698顔で単独入力とTemporal層を外した推論。5動画183枚・286顔で過去7枚と未来8枚を含む16枚入力。前回の対応を輝度差と区間端で再検査。V4 val上の比較でtest選択なし。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- 追加学習 not run。outputs/diagnostics/temporal_retention_v4_20261217/epoch40/{A,C,D}/train16/ のcomparison_epoch20.ptとlast.ptを検証。全条件960 letterbox FP32。今回の推論に限り開始時3,500 MiBを承認済み。GPU排他とVRAM90%以下・83℃未満を維持。
+
+結果:
+
+- IoU 0.50、score 0.33の183枚。V4 F1 95.05%、A 90.19→89.82%、C 89.93→87.62%、D 88.68→86.63%。A20は誤検出33、見逃し24でV4の11、17を上回る。全992枚のepoch40検出器単体F1はA40 85.08%、C40 93.58%、D40 93.65%。同じ183枚のC20検出器単体は96.39%に対して、Temporal経由は単独87.33%、16枚89.93%。時系列の揺れと楕円精度は未評価。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/evaluations/temporal_v4_acd_20261219 内のreport.mdに比較表、metrics.jsonに全指標・動画単位の再抽出区間、details.jsonに顔ごとの対応集計、training.jsonに学習記録、inference.jsonに重みと推論のSHA。infer.py → score.py → paired.py → report.py → off.py。
+
+検証と意図:
+
+- 全条件の保存SHA・初期state・学習履歴、評価画像SHAと対象件数、V4の前回F1と誤検出・見逃しの再現を確認。前後映像のない800枚と区間端9枚を16枚入力の評価から除外。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=temporal-v4-acd-eval-20261219 -->
+
 ## 2026-12-17
 
 <!-- dev-journal-entry:start id=temporal-v4-acd-20261217 -->
