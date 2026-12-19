@@ -10,6 +10,47 @@
 
 ## 2026-12-19
 
+<!-- dev-journal-entry:start id=temporal-multipoint-followup-20261219 -->
+### 17:51 JST — 全時空間Attentionの学習結果を確認する際にMulti-point Queryを提案する
+
+- ID: `temporal-multipoint-followup-20261219`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- まず全時空間Cross-Attention（3層・Top16）を評価。次に1つのFace Queryが複数の空間点を時系列に参照するSparse4D型の比較学習を提案する。遮蔽、重なり、背景への誤検出、計算量の実測結果から採用を検討する。
+
+実装:
+
+- 設計メモに比較条件と仮説を追記し、AGENTS.mdに結果報告時の引き継ぎを追加。実装・予約・実行は行っていない。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run（このエントリでは学習を実行していない）
+
+結果:
+
+- not run
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- docs/temporal_face_query_design_20261219.md の「学習結果の確認時に提案する次の比較実験」、AGENTS.md 冒頭。
+
+検証と意図:
+
+- 従来の記録を保持したまま、結果確認時の提案と実験の順序を追記したことを確認。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=temporal-multipoint-followup-20261219 -->
+
 <!-- dev-journal-entry:start id=checkpoint-cleanup-approval-20261219 -->
 ### 17:40 JST — 不要checkpointの削除候補25件を整理・ユーザー承認待ち
 
