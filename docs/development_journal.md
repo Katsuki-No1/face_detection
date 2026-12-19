@@ -10,6 +10,47 @@
 
 ## 2026-12-19
 
+<!-- dev-journal-entry:start id=temporal-motion-v4-start-3500-20261219 -->
+### 12:11 JST — Temporal B〜Eが全16gateを通過、B本学習の動画と静止画の更新を確認
+
+- ID: `temporal-motion-v4-start-3500-20261219`
+- 状態: `in_progress`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 今回のB〜Eのgateと本学習だけ開始上限3500MiBを適用。排他、他の計算・学習不在、4回連続の空き確認、稼働中90%以下・83℃未満を維持。
+
+実装:
+
+- 旧worker604944は待機、子なし、GPU未着手を照合して終了しattempts/before_3500_20261219へ保全。新規登録worker607816。開始上限以外の学習条件とソースは不変。共通idleログのpolicy名は旧2500表記を含むが実際の判定は専用設定値3500。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- B〜E全条件は旧Temporal Cと同じ静止画併用。V4 train 10906枚から各epoch 1815枚、40epoch計72600抽出の順序を過去のSHAと照合。静止画の係数1、Temporal・伝搬はバイパスし、共通EncoderとDecoder、楕円headを更新。固定DINO。
+
+結果:
+
+- 小規模検証の平均損失低下率B 24.84%、C 24.90%、D 24.68%、E 47.58%。Eは候補と損失が異なる。精度の順位を表さない。12:11 JST B本学習の実更新、静止画と動画両方の損失を確認。C〜E本学習は後続。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/diagnostics/temporal_motion_v4_20261219/queue/production_start_verified.json、replay_comparison.json、B/train/progress.json。W&B cpbtdn0k。
+
+検証と意図:
+
+- 各4成功マーカーとレポート、312ファイルのSHA、子プロセス、初回更新を検査。学習完了と性能評価は未確認。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=temporal-motion-v4-start-3500-20261219 -->
+
 <!-- dev-journal-entry:start id=temporal-motion-v4-dispatch-20261219 -->
 ### 11:50 JST — V4動画 B〜Eの時系列損失・変形可能Attention・検出伝搬を実装し、GPU待機を開始
 
