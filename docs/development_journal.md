@@ -10,6 +10,47 @@
 
 ## 2026-12-19
 
+<!-- dev-journal-entry:start id=temporal-c20-part01-tracks-20261219 -->
+### 11:08 JST — part01の顔楕円を切替可能な描画字幕として出力
+
+- ID: `temporal-c20-part01-tracks-20261219`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 全画面で誤検出と見逃しを確認するため、元動画と独立に検出楕円のみを記録。元動画は変更しない。
+
+実装:
+
+- 1280×720の元座標でC20単独、V4単独、両者比較のASS。比較は青破線V4、橙実線C20。補助資料として輪郭画背景のH.264 Main・yuv420pも用意。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- 追加学習と再推論なし。共通score 0.33の既存予測を使用。
+
+結果:
+
+- V4 13978件、C20 14629件。C20のみ検出618フレームの154フレームは全検出中心が画面外。正誤は未判定。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- overlay/compare_model/part01.{V4-vs-C20,C20-alpha010,V4-baseline}.ass、overlay/compare_model/part01_temporal_c20_alpha010_20261219/tracks_checked.json、同overlay_mp4/validation.json
+
+検証と意図:
+
+- 3字幕の全18000フレームの時刻と件数を照合。libassで無地背景のframe3400を描画して座標照合。VLCでの再生は未検証。輪郭画MP4は全PTSとWindowsでの1、267、599秒デコードを確認。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=temporal-c20-part01-tracks-20261219 -->
+
 <!-- dev-journal-entry:start id=temporal-c20-part01-20261219 -->
 ### 10:41 JST — part01 全編の V4 FACE と Temporal C20 α=0.10 の顔楕円比較
 
