@@ -10,6 +10,47 @@
 
 ## 2026-12-19
 
+<!-- dev-journal-entry:start id=temporal-face-query-design-20261219 -->
+### 17:05 JST — 対象時刻の学習可能なQueryで、近距離の画像と顔候補を一緒に参照する方式Bを優先
+
+- ID: `temporal-face-query-design-20261219`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 長距離の顔候補は遮蔽の前後で現れる人物の手掛かりになる。短期には検出に残らない局所画像も使えるよう、DINO画像特徴とFace Queryを同じ時空間Attentionで参照する。方式Aの候補別伝搬は発展候補として保存。既存Temporal B〜Eとは別の設計。
+
+実装:
+
+- 設計メモの作成のみ。対象時刻の学習可能なQueryから長期候補を集約し、短期の画像・顔に対するCross-Attentionと共通Decoderを接続する案。M=30と30×30は比較用の仮値。学習コード・キューは変更なし。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- 設計段階。実装・実験条件は未確定。
+
+結果:
+
+- not run
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- docs/temporal_face_query_design_20261219.md に構造、教師の扱い、短期参照の比較、方式Aの保存理由を記録。
+
+検証と意図:
+
+- メモ内の参照先と、仮設定で短期1ヘッドあたり433,440組になることを確認。画像と顔の利用率、検出性能、計算時間は未検証。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=temporal-face-query-design-20261219 -->
+
 <!-- dev-journal-entry:start id=cvat-batch-fees-by-owner-20261219 -->
 ### 16:17 JST — CVAT修正版18タスクの担当者別単価計算
 
