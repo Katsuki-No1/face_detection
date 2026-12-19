@@ -10,6 +10,47 @@
 
 ## 2026-12-19
 
+<!-- dev-journal-entry:start id=temporal-motion-v4-dispatch-20261219 -->
+### 11:50 JST — V4動画 B〜Eの時系列損失・変形可能Attention・検出伝搬を実装し、GPU待機を開始
+
+- ID: `temporal-motion-v4-dispatch-20261219`
+- 状態: `in_progress`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- ユーザー指示でB〜Eを実装し、GPUが空いたらgate検証と合格条件の学習へ進める。Aは既存C20。検出器と時間層をV4から独立に学習。過去・未来の一次検出を使うEは対象時刻の検出ゼロでも提案可能。
+
+実装:
+
+- src/temporal_motion.py、src/temporal_motion_data.py、scripts/run_temporal_motion.py、scripts/queue_temporal_motion.py。Bは同位置＋時間損失、Cで2群の学習オフセット、Dで低解像度に±12/16/20/24/32、Eで固定V4の上位3候補ずつを伝搬。比較は単独workerへ委譲し、canonicalに16gateと4本学習を登録。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- V4 FACE epoch50 EMA、DINO固定、FP32、960、16枚、実効16、micro最大4、各40epoch、epoch20比較とlastを保持。動画1,815＋静止画1,815/epoch。GTとの差の速度・加速度、孤立した負例、Eは参照候補から対象矩形への補助損失を追加。遮蔽augmentationなし。
+
+結果:
+
+- 各schema全4394顔保持、EのCPUで静止画併用の実更新2回、推論、凍結維持、楕円から時間層・オフセット・伝搬勾配を確認。実データ2更新の孤立負例加算は0。人工例で作動と正例除外を検査。GPUの品質判定は未実施。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- docs/temporal_motion_v4_20261219.md、configs/training_plans/temporal_motion_v4_20261219.json、outputs/diagnostics/temporal_motion_v4_20261219/queue/{dispatch,registered,launch,status,worker_verified}.json、cpu_joint_checked.json
+
+検証と意図:
+
+- 関連28テスト成功、312ファイルのSHAと成功マーカー照合。初回PID604944はGPU排他取得前の待機。開始条件は非稼働4連続、使用量2500MiB以下、83℃未満。gpu_step、overfit40更新で5%以上改善、small_scale32更新で別の3区間の損失改善を要求。全gate後、4成功の条件だけ本学習。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=temporal-motion-v4-dispatch-20261219 -->
+
 <!-- dev-journal-entry:start id=temporal-spatiotemporal-design-20261219 -->
 ### 11:39 JST — Temporalの時系列損失と、未来の顔検出から遮蔽区間へ戻る設計案
 
