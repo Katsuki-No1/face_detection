@@ -10,6 +10,47 @@
 
 ## 2026-12-19
 
+<!-- dev-journal-entry:start id=temporal-face-query-top16-20261219 -->
+### 17:39 JST — 前段・後段とも他フレームの顔参照をTop16に設定し、現在の330候補を維持
+
+- ID: `temporal-face-query-top16-20261219`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 4人以上が189フレームあるため固定V4の参照を3から16に拡大。後段は他時刻を補正前スコアで各16件に絞る。現在の低信頼度候補は全て残す。
+
+実装:
+
+- src/temporal_face_query.py と src/temporal_face_confidence.py の参照数を変更。以前の候補数も引数で選択可。稼働中のB〜Eの設定と依存ソースは保持。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- CUDA_VISIBLE_DEVICES='' .venv/bin/python -B scripts/check_temporal_face_query.py と scripts/check_temporal_face_confidence.py。seed42、V4 FACE epoch50 EMA、前段は動画train 60〜63と静止画train 0〜3各4枚を2更新、AdamW 1e-4/1e-5。後段は未学習の時系列3層を含むモデルで動画train 36〜86の中央3枚、24fps前後各1秒、AdamW 1e-4で2更新。val選択・W&Bなし。
+
+結果:
+
+- CPU動作確認。固定V4のBBox IoU 0.5以上の1対1対応数は2人の51枚でTop3・16とも102/102、多人数の17枚で51/86から86/86。Top8も両区間で全件対応。単発FP、精度改善は未判定。GPU gate・本学習はnot run。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- docs/temporal_face_query_design_20261219.md、outputs/diagnostics/temporal_face_query_20261219/top16/{cpu_joint_checked,conf_cpu}.json。旧結果はそのまま保持。
+
+検証と意図:
+
+- 関連18件成功。後段の対象330×参照768、初期logit同一・形状不変と勾配を確認。前段時空間3層、画像・顔経路の全てに非ゼロ勾配。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=temporal-face-query-top16-20261219 -->
+
 <!-- dev-journal-entry:start id=temporal-face-confidence-20261219 -->
 ### 17:28 JST — 後段1層で前後合計2秒の全330候補から顔の信頼度だけを補正
 
