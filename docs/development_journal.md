@@ -10,6 +10,47 @@
 
 ## 2026-12-19
 
+<!-- dev-journal-entry:start id=temporal-c20-part01-20261219 -->
+### 10:41 JST — part01 全編の V4 FACE と Temporal C20 α=0.10 の顔楕円比較
+
+- ID: `temporal-c20-part01-20261219`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 残差強度を全3スケールで0.10にした場合の顔楕円を現行V4のFACE段と同じ時刻・共通score 0.33で比較。両者ともキーポイント段と後処理平滑化は含めない。
+
+実装:
+
+- 1280×720、30fps、600秒。960 letterbox、FP32、7過去＋現在＋8未来。自動推定9カットの境界をマスク。映像画素を含めず左右比較MP4と透過MOV2種を作成。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- 追加学習なし。V4 FACE epoch50 EMAとTemporal V4 C epoch20。α変更は推論時のみ。今回の開始上限3500MiB、GPU排他を維持。
+
+結果:
+
+- 18000フレーム中、1件以上検出がV4 13693、C20 14298。C20のみ618、V4のみ13。検出数に差のある809フレームを区間別に集計。GTとの照合なし。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- overlay/compare_model/part01_temporal_c20_alpha010_20261219/{started,inference,review,verified}.json、predictions.jsonl。動画とCSVはC:/Users/佐藤/.codex/visualizations/2026/11/25/01a2112c-1663-70a2-9096-8d6cd206bd35/part01_c20_010/
+
+検証と意図:
+
+- 3本とも全18000フレームをデコードし各PTSと元動画の時刻が一致。透過画素を抜き取り再描画と照合、全動画SHA記録。推論909.21秒、GPU観測最大8242MiB、71℃。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=temporal-c20-part01-20261219 -->
+
 <!-- dev-journal-entry:start id=temporal-v4-c20-residual-20261219 -->
 ### 09:58 JST — C20のTemporal残差強度とスケール別の特徴量を評価
 
