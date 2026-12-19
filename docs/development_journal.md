@@ -10,6 +10,47 @@
 
 ## 2026-12-19
 
+<!-- dev-journal-entry:start id=temporal-motion-v4-reboot-resume-20261219 -->
+### 12:58 JST — Temporal Bの第4エポックから本学習再開、後続C・D・Eを再登録
+
+- ID: `temporal-motion-v4-reboot-resume-20261219`
+- 状態: `in_progress`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 再起動前に保存したBの第3エポックから同じ実験を継続。既存の新規学習入口は出力済みディレクトリを拒否するため、元の学習実装、設定、ゲート証跡とdispatchを保持し、一回限りの再開処理を追加した。
+
+実装:
+
+- .venv/bin/python -B -u scripts/resume_temporal_motion_20261219.py supervise で起動。停止時のキュー記録を保全。Bのモデル・AdamW・Python/NumPy/Torch/CUDA乱数を復元し、C〜Eは各前段の正常完了後に従来の専用childで実行。GPU排他、開始時3500MiB以下を4回、稼働中90%以下、83℃未満、D空き512MiB以上の既存条件を継続。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- configs/training_plans/temporal_motion_v4_20261219.json。V4 FACE epoch50 EMA、固定DINO。Bはreboot_pause_20261219/epoch003.pt (SHA256 c1673761e63c7d998d8b70c64a4e894a2105d0355f6c0fc0532cda83af66f147) から4〜40、C〜Eは1〜40。seed42、960、micro4/実効16、AdamW 時系列1e-4・検出器1e-5、wd1e-4ではなく設定値0.01。動画train 1815フレーム・4394顔およびV4 train 10906枚から毎epoch 1815枚、静止画係数1。epoch20・最終を固定比較し、valによるbest選択なし。
+
+結果:
+
+- 12:57 JST B再開。W&B cpbtdn0k を継続。第4エポックの最初の更新で動画32顔・静止画46顔、動画total 21.5381・static 20.4927、使用13825MiB・52℃。B進行中、C〜E本学習は待機。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/diagnostics/temporal_motion_v4_20261219/ の reboot_resume_20261219/{launch,restored,progress_verified}.json、同train_B.log、queue/status.json、B/train/progress.json に起動・復元・実更新を記録。再開時のD空き1683MiB。
+
+検証と意図:
+
+- CPU check成功。登録済み312依存と全16gateの証跡を再照合。601テンソル、383 optimizer状態が342更新、CUDA乱数一致を確認。worker2157、子2311の生存・開始時刻とGPUでの動画・静止画の実更新確認。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=temporal-motion-v4-reboot-resume-20261219 -->
+
 <!-- dev-journal-entry:start id=temporal-motion-reboot-20261219 -->
 ### 12:27 JST — PC再起動のためTemporal Bをepoch 3保存後に手動停止
 
