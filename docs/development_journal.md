@@ -10,6 +10,47 @@
 
 ## 2026-12-19
 
+<!-- dev-journal-entry:start id=checkpoint-cleanup-approval-20261219 -->
+### 17:40 JST — 不要checkpointの削除候補25件を整理・ユーザー承認待ち
+
+- ID: `checkpoint-cleanup-approval-20261219`
+- 状態: `in_progress`
+- 記録元: `ユーザー：baseline等を除く未使用重みの削除。追加指定：その前に許可を取る。`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 削除は未実施。現行baseline、明示保持V3/ViT-L best、TemporalとR129の候補・実行中/待機中依存、事前学習重みを保持。用途不明モデルと特徴cacheは保留。
+
+実装:
+
+- 読み取りで重みのpath/サイズ/inode/link数と現行registry・20261219 dispatchの明示参照を確認。中止済みViT-L移植4、完了ViT-L gate2とlast1、旧Query gate12、失敗Co-DINO6の計25件24.323GiBを候補一覧化。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run（このエントリでは学習を実行していない）
+
+結果:
+
+- not run（学習結果なし）
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- reports/checkpoint_cleanup_pending_approval_20261219T084001Z.json と同名.md。deletion_authorized=false、deleted_files=0。
+
+検証と意図:
+
+- Temporal motion学習とV4 triplet/R129 C後続待機を確認。GPU操作・process変更なし。削除時は明示承認を確認し、候補の同一性・依存・共有leaseを再検査して競合時は停止する。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=checkpoint-cleanup-approval-20261219 -->
+
 <!-- dev-journal-entry:start id=temporal-face-query-top16-20261219 -->
 ### 17:39 JST — 前段・後段とも他フレームの顔参照をTop16に設定し、現在の330候補を維持
 
