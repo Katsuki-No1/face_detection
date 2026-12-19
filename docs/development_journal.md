@@ -10,6 +10,47 @@
 
 ## 2026-12-19
 
+<!-- dev-journal-entry:start id=cvat-batch-fees-by-owner-20261219 -->
+### 16:12 JST — CVAT修正版18タスクの単価計算（17件確定・1件保留）
+
+- ID: `cvat-batch-fees-by-owner-20261219`
+- 状態: `blocked`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- wbqyq165の18件に既定の単価と画像重複除外を適用。HEAD矩形修正は3%以上。
+
+実装:
+
+- 17件24,947円を確定。task23_wbは元ZIPとCVAT ID 2553250を確認、修正版保留。task20_wb画像203は画面左端の対応HEADで顔楕円1.44%、task21_wb画像114は元HEADがなく画像対角線で下限10.51%、各3円を計上。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run
+
+結果:
+
+- not run
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/diagnostics/cvat_revision_fees_batch_20261219/ に明細・重複監査・担当者文面を保存。
+
+検証と意図:
+
+- 確定4,400枚の前後同一性・料金行・ZIP SHAを照合。依頼18件4,700枚と既存69件15,459枚をRGB照合した。今回内の重複1組は双方変更0件、過去との重複0件。既出タスクなし。近接候補のある21画像の最小割当は一意。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=cvat-batch-fees-by-owner-20261219 -->
+
 <!-- dev-journal-entry:start id=temporal-motion-v4-reboot-resume-20261219 -->
 ### 12:58 JST — Temporal Bの第4エポックから本学習再開、後続C・D・Eの待機を確認
 
