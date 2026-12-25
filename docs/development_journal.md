@@ -8,6 +8,49 @@
 
 <!-- development-journal-entries -->
 
+## 2026-12-25
+
+<!-- dev-journal-entry:start id=agents-compact-vitl-capacity-20261225 -->
+### 11:46 JST — Cドライブ禁止を冒頭に移し、ViT-L全層更新の再開条件を確認
+
+- ID: `agents-compact-vitl-capacity-20261225`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 旧AGENTS.mdの禁止事項が833行目に埋もれ、前回はCドライブの空き容量・ページファイル情報を照会した。以後は照会も禁止と冒頭に明記し、個別の履歴と常設ルールを分離する。
+
+実装:
+
+- AGENTS.mdを1,106行から42行に整理。元の作業ツリーの全文を未コミット分ごと保存し、個別規則の行番号を案内。今回の確認はWSL内とDドライブに限定。学習コード、設定、キュー、重みを変更せず、WSL停止・圧縮も実施していない。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- 既存 v4_triplet_20261219_vitl_unfreeze_face の再開可否の確認のみ。micro 1、累積16、AMP。
+
+結果:
+
+- not run。既存runはepoch 24後にCUDA OOMで停止。Dドライブ空き1.64 GiB、last.ptは4.69 GiB。再開前にD側の実空きを優先し、メモリ障害は別途検証する。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- AGENTS.md と docs/agent-instructions-history-20261225.md。旧全文 SHA-256 9e60667b91efbd8c806e80a9e26290bb2c07a715a03319ea2d9c2e738b4866b0。
+
+検証と意図:
+
+- 原本274,370バイトと退避先の一致、短縮版のリンク3件、日誌テスト4件成功。outputs/experiments/v4_triplet_20261219_vitl_unfreeze_face/checkpoints/last.pt のZIP全4,175項目のCRCを検証。epoch 24とmodel、optimizer、EMA、早期終了情報を確認。GPU復元は未検証。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=agents-compact-vitl-capacity-20261225 -->
+
 ## 2026-12-19
 
 <!-- dev-journal-entry:start id=temporal-multipoint-followup-20261219 -->
