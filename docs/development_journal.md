@@ -10,6 +10,49 @@
 
 ## 2026-12-25
 
+<!-- dev-journal-entry:start id=v4-resume-temporal-20261225 -->
+### 12:52 JST — ViT-L全層更新をepoch 25から再開し、Temporal方式Bの完了まで一括管理
+
+- ID: `v4-resume-temporal-20261225`
+- 状態: `in_progress`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- HEADなしの全画面V4 FACE・楕円→検出顔cropのQuery。R129 CはViT-S baselineの検出器・点用DINOを固定し、点headとR・cutoffを更新して同一検出cropのval/test比較。Temporal方式Bは独立したFACE・楕円モデルで、点推定は含まない。
+
+実装:
+
+- 失敗した旧キューを保全し、既存26段階の記録と依存SHAを確認して専用workerに引継ぎ。epoch 24・best等は同一媒体のハードリンクで保持し新保存は一時ファイルから置換。CPU mmap復元、pin_memory無効、prefetch 1、30秒ごとに進捗記録。元の認証済みコードは維持。
+- 標準キューにはTemporal専用の検査4件と本学習を登録し専用workerへ委任。全6本、R129 C本学習と比較、Temporalの全検査と40 epoch・履歴・20/40重みの検証を全体完了条件とした。失敗時は後続停止。3時間監視を更新。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- ViT-L WIDERなし、960、AMP、micro 1、実効16、最大100、5 epochごとのval bbox mAPで選択。元の早期終了を維持。旧checkpointに乱数・AMP scaler状態がなく、loader seedは24で再開し厳密な数値再現は不可。QueryとRは既存の型内1対1のF1@NME 0.10を使用。
+- TemporalはMotion B〜Eと揃え、登録V4 FACE epoch50 EMA開始、DINOと第1パス固定、3層Top16・追加30 Query、検出器と時間層更新。動画1815 frame・4394顔と静止画train 10906枚からのreplay。検出・楕円＋速度・加速度・孤立抑制、micro4・実効16、trainのみ固定40 epoch。
+
+結果:
+
+- 12:52 JSTにViT-L FACE epoch25の48/16105 batch、optimizer step 24160→24163、区間loss 16.8059。W&B b6970db7ad8adea6継続。既存4本完了。後続Query・R129 C・Temporal本学習はnot run。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- scripts/queue_v4_resume_20261225.py、scripts/resume_vitl_face_20261225.py、scripts/prepare_v4_resume_20261225.py、configs/training_plans/temporal_top16_20261225.json、outputs/diagnostics/v4_resume_20261225/{queue,isolated,before_resume,cpu}、outputs/diagnostics/temporal_top16_20261225/joint_top16（後続出力先）
+
+検証と意図:
+
+- 関連24 tests成功。Temporal実データCPU 2更新、全3層と顔・patchの勾配、動画330・画像300 Query、4394顔の変換を確認。GPU空き4回と排他、worker 2697・child 2794のPID/開始時刻/作業先/コマンドを照合。queue/launch_verified.jsonを保存。TemporalのGPU検査は未実施。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=v4-resume-temporal-20261225 -->
+
 <!-- dev-journal-entry:start id=agents-compact-vitl-capacity-20261225 -->
 ### 11:46 JST — Cドライブ禁止を冒頭に移し、ViT-L全層更新の再開条件を確認
 
