@@ -10,6 +10,47 @@
 
 ## 2026-12-25
 
+<!-- dev-journal-entry:start id=v4-frozen-pose-design-20261225 -->
+### 16:38 JST — 固定SemiUHPEの顔向きをV4のFACEとキーポイントに入力する設計
+
+- ID: `v4-frozen-pose-design-20261225`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 顔向きで横顔・遮蔽時の輪郭と点の位置を補えるかを検討。FACEの第3層で仮の枠を取得し、角度を第4層の入力に加える。点では反転や遮蔽後の実際のcropから再推定する。GT姿勢と外部HEADを使わない。
+
+実装:
+
+- 処理順、次元、学習対象、損失、評価と未確定点を設計書と設計用YAMLに記録。既存FrozenPose、query_conditioner、pose_query_offsetの接続箇所を確認。角度モデルを固定。学習可能な投影は合計2,880個。学習コードとキュー、登録、実行中の条件は変更なし。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run。登録V4の分割・拡張・損失・選択指標を踏襲。FACEはWIDER初期化、seed 0、実効16、上限70。点は今回のFACE最良EMAからDINO初期化、seed 42、実効64、上限40、5エポック固定。
+
+結果:
+
+- not run。設計のみ。実装、gate、本学習、評価は未実施。第3層の上位32枠と余白1.25倍は初案。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- docs/v4_frozen_pose_design_20261225.md, configs/training_plans/v4_frozen_pose_20261225.yaml
+
+検証と意図:
+
+- V4登録設定と実行記録、SemiUHPE・WIDER・train注釈のSHA-256、モデル寸法、実効バッチ、YAML再読込、設計書リンクを照合。V4 train加工前10,906枚のうち最大26顔。候補の重複やMosaicによる取りこぼしの有無は未検証。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=v4-frozen-pose-design-20261225 -->
+
 <!-- dev-journal-entry:start id=face-ap80-95-v4-20261225 -->
 ### 15:06 JST — 現行V4とViT-L固定モデルのAPをIoU 0.80〜0.95で比較
 
