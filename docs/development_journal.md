@@ -10,6 +10,47 @@
 
 ## 2026-12-25
 
+<!-- dev-journal-entry:start id=v4-training-conditions-survey-20261225 -->
+### 12:57 JST — V4の学習条件の横断調査と検証記録の再集計
+
+- ID: `v4-training-conditions-survey-20261225`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 構造と登録を固定し、検出・楕円・点・動画・難例の優先実験を文献と実装から選ぶ。WIDERへの顔貼り付けを除外し、V4での案は実証結果と分けた。
+
+実装:
+
+- mathbullet準拠の単体HTML。59文献、38項目、原図表5点、絞込と2種類の試算、6実験案。V4 train注釈、FACE/点の保存済みval、Motionのtrain manifestと40 epochの抽出順を照合。登録FACEとlastは保存メタデータを確認。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run。既存V4 FACE epoch 50 EMAと点26 EMA、Motion B〜Eの設定を参照。学習・GPU推論・test再選択なし。
+
+結果:
+
+- not run。既存valの50/65 epochでBBox mAP 0.73824/0.73475、楕円mAP 0.57783/0.60608。V4 train不可視座標あり6733顔。Motionの3枚組は対応前の上限が1 epoch平均1903.05/4317、40 epochの和集合4317。実効勾配と全段の改善は未検証。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- reports/20261225-face-training-guide.html
+
+検証と意図:
+
+- オフラインChromium幅1440/390/320で数式15、原図5点、全体幅、フィルタ、移動と試算を確認。内部参照とローカルパスを照合し、外部63 URLのHTTP応答を確認。reports/history.jsonlに記録。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=v4-training-conditions-survey-20261225 -->
+
 <!-- dev-journal-entry:start id=v4-resume-temporal-20261225 -->
 ### 12:52 JST — ViT-L全層更新をepoch 25から再開し、Temporal方式Bの完了まで一括管理
 
