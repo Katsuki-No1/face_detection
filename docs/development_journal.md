@@ -10,6 +10,47 @@
 
 ## 2026-12-25
 
+<!-- dev-journal-entry:start id=vitl-unfreeze-wandb-live-20261225 -->
+### 14:29 JST — ViT-L全層更新の学習・検証履歴とメモリ使用量をW&Bに記録
+
+- ID: `vitl-unfreeze-wandb-live-20261225`
+- 状態: `in_progress`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 既存FACE学習プロセスと履歴の競合を避け、同じW&Bプロジェクト・グループに監視専用runを作成。元runのNotesにリンクを追記。
+
+実装:
+
+- scripts/watch_vitl_wandb_20261225.pyが確定済みCSVをepoch単位で記録。runtime_progress.jsonとGPU・WSLメモリ使用量を60秒間隔で取得。統括キューのViT-L FACE段階が完了または失敗したときに監視専用runを終了する。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- 稼働中のViT-L全層更新FACE学習条件・重み・実行キューを維持。新規学習なし。
+
+結果:
+
+- 元run b6970db7ad8adea6 のW&B表示はcrashed・epoch23。監視用run 1ajcpz3o にepoch 1〜25と5回の検証、epoch 26の進捗を反映。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- https://wandb.ai/sato-waseda-university/face_detection/runs/1ajcpz3o および outputs/diagnostics/v4_resume_20261225/wandb_live/
+
+検証と意図:
+
+- W&B historyの25件を送信元と比較し指標差なし。liveのoptimizer stepが25593→25609へ進み、元runのNotesリンクもAPIで確認。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=vitl-unfreeze-wandb-live-20261225 -->
+
 <!-- dev-journal-entry:start id=v4-training-conditions-survey-20261225 -->
 ### 13:31 JST — V4の学習条件に関する調査と検証結果の見直し
 
