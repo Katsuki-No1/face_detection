@@ -8,6 +8,49 @@
 
 <!-- development-journal-entries -->
 
+## 2026-12-27
+
+<!-- dev-journal-entry:start id=r129-points-20261227-progress -->
+### 00:29 JST — R129 C点モデル本学習の定期確認
+
+- ID: `r129-points-20261227-progress`
+- 状態: `in_progress`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 動画生成後の連続学習で本学習の検証結果と再開用重みを確認。
+
+実装:
+
+- 現行キューのPID・実行引数・作業先・成功記録を確認。学習条件の変更や重複起動なし。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- V4 r2のFACEと点DINOは固定。実効64、microbatch16、最大40、最小10、patience5。対応顔かつ有効点ありの型別F1@NME 0.10で重みを選択。
+
+結果:
+
+- 12月27日00:29 JST時点でepoch 8、1060/2008更新。val 2548有効顔、11283点。epoch 3が暫定bestでF1 0.958375、NME 0.014862、遮蔽点NME 0.032278。epoch 7のF1 0.953147。比較評価は未実施。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/experiments/r129_v4_c_points_20261219/{history.json,checkpoint.json,progress.json}、outputs/diagnostics/v4_resume_20261225/queue/status.json、W&B u1daqvsi
+
+検証と意図:
+
+- best.ptとlast.ptのSHA256をcheckpoint.jsonと照合。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=r129-points-20261227-progress -->
+
 ## 2026-12-26
 
 <!-- dev-journal-entry:start id=video-release-v4-motion-c-gates-20261226 -->
