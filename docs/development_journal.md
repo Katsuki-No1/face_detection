@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=schedule-temporal-keypoints-motion-c-20261226 -->
+### 20:55 JST — 人工顔5点Motion Cを既存25工程の後続として専用キューに登録
+
+- ID: `schedule-temporal-keypoints-motion-c-20261226`
+- 状態: `completed`
+- 記録元: `学習スケジュールへの追加依頼`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 一時停止中のv4_resume_20261225のdispatchが標準キューのSHAを固定している。再開時の照合を保つため、既存の後続予約方式で専用キューに1件登録。R129 C、全時空間Top16、FACE EMA、ViT-L Queryの25工程の成功とworker終了後に標準キューへ手動で反映する。停止中キューの再開・監視・学習起動なし。
+
+実装:
+
+- configs/training_queues/temporal_keypoints_motion_c_20261226.json、configs/training_plans/temporal_keypoints_motion_c_20261226.yaml、scripts/register_temporal_keypoints_motion_c.py。ステータスscheduled_deferred。登録は専用キュー内で有効、標準キューへの反映は保留。データ未生成・学習runner未接続でrunnable=false。先行完了後の反映は .venv/bin/python -B scripts/register_temporal_keypoints_motion_c.py publish。自動起動なし。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- 先行完了後、人工顔100本×10秒のデータ準備・監査、独立4検査、microbatch 4/8/16実測、本学習、val閾値固定、test。V4 r2 FACE50と点DINO固定、点EMA20初期化。Motion C＋点head、元動画分割、人工教師trainのみ、型内1対1、速度1・加速度0.5。実効64フレーム・seed42を初期案とし最大40epoch、val条件付き型別F1@NME0.10。
+
+結果:
+
+- not run。データ生成・事前検査・本学習・評価なし。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/diagnostics/temporal_keypoints_motion_c_20261226/queue/registration.json は専用キュー登録記録のみ。先行dispatch 0d5790d567e7b4620715673dd9f6ddb0772601e0cd4cca1feb7a7eb0ca9949c1、標準キュー496ddf90fbe8ef717262a4928c91a4e92a0d7c64230300a0c7074cd44d05b217を保全。
+
+検証と意図:
+
+- registerとcheck成功。標準キューへの追加をメモリ上で確認し、39計画の末尾へ1件追加・既存1275ジョブ不変・重複拒否・一時停止中の反映拒否を検証。実際の標準キューと先行dispatchはSHA不変。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=schedule-temporal-keypoints-motion-c-20261226 -->
+
 <!-- dev-journal-entry:start id=validation-only-weight-cleanup-20261226 -->
 ### 20:43 JST — 使用予定のない事前検証・診断用の重みを整理
 
