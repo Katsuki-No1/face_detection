@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=mosaic-v3-part01-open-20261226 -->
+### 19:14 JST — Mosaic Studio 7.0.1でpart01の提出版V3推論結果を開く
+
+- ID: `mosaic-v3-part01-open-20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- V4の編集画面を維持し、同一part01の提出版V3生推論を別ウィンドウで開く。公式developとローカルの5f08ea692一致を確認。
+
+実装:
+
+- 保存済みsubmitted_v3/predictions.jsonlをV3の点閾値でMosaic用に変換し、WSLgで新規読込。設定・作業DBはV4とは別。追加の追跡・補間なし。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run。新規推論なし。V3 FACE30・Query15 EMA、顔0.314453125・点0.59716796875。
+
+結果:
+
+- not run。編集画面で顔・編集対象のみを確認。初回保存・書き出しは未実施。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/mosaic_launch/v3_part01_20261226/import_v3.py、part01_V3_submitted.jsonl、conversion.json、open_v3.py、opened.json、studio.log。入力はoverlay/compare_model/part01.mp4、overlay/compare_model/part01_baseline_vitl_freeze_c20_v3_20261226/submitted_v3/predictions.jsonl。
+
+検証と意図:
+
+- 動画・予測・V3履歴登録のSHA、重みの登録ハッシュ、18000フレームの番号と時刻を確認。作業DBで楕円13648件・点59029件、先頭・末尾、プレビュー初期化を確認。FFmpegのビットレート制御ヘッダー読取に警告あり。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=mosaic-v3-part01-open-20261226 -->
+
 <!-- dev-journal-entry:start id=natural-eyewear-closed-20261226 -->
 ### 19:04 JST — 若い日本人女性を想定した3D頭部3人の開閉眼と眼鏡の有無を比較
 
