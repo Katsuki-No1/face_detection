@@ -10,6 +10,48 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=baseline-r2-cpu-fast-20261226 -->
+### 16:02 JST — 現行 V4 r2 動画推論のバッチ化・前処理・先読みと CPU 軽量検証
+
+- ID: `baseline-r2-cpu-fast-20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 標準1枚経路を維持。V4 r2 FACE 960 EMA50 → 楕円 crop 256 → Query EMA20、HEAD なし。重み・閾値・登録固定。実 GPU での採否は保留。
+
+実装:
+
+- scripts/infer_v3_baseline_sqlite.py に任意の計測・高速経路を追加。src/inference/baseline_video_fast.py にバッファ再利用、フレーム間の顔集約、外観と状態転送の集約、先読み、複数フレームの CUDA OOM 分割を実装。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run。CPU のみ。GPU の推論・予約なし。part01 の復号済み先頭32枚、前処理のみ。
+
+結果:
+
+- not run。標準14.27ms/枚、高速1・2・4・8枚で6.23・3.77・3.93・3.80ms/枚。先読みなしで3回の中央値。総合速度は未測定。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/diagnostics/baseline_r2_cpu_fast_20261226/report.md, bench_inputs.py, inputs.json
+- tests/test_baseline_video_fast.py
+
+検証と意図:
+
+- 先読み有無×4バッチで入力が全32枚完全一致。新規・SQLite・現行登録の38 tests成功。モデル代役を使った9枚の動画でSQLite 6表が一致。学習済みモデルの出力一致、GPU速度・VRAM・最適バッチは未確認。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=baseline-r2-cpu-fast-20261226 -->
+
 <!-- dev-journal-entry:start id=portrait-woman-5pt-hd-20261226 -->
 ### 15:58 JST — 顔回転動画を1080角に戻し、顔の質感と毛髪描画を変更
 
