@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=face-wide-vertical5-20261226 -->
+### 20:02 JST — Uniform・Naturalの上下移動の継続時間を0〜5秒に変更
+
+- ID: `face-wide-vertical5-20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 新規の動きと再抽選では左右と上下を別々に0〜5秒、倍率を0〜2秒から選ぶ。既存動画と対応するCSVは維持する。
+
+実装:
+
+- 両版の軌道生成コードと再抽選画面を変更。上下専用の時間上限スライダーを追加し、CSV保存と検証を更新。--recorded で従来の上下0〜2秒の軌道を再現可能。動画は生成せず、既存ZIPを維持して設定の差分だけを配布。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run
+
+結果:
+
+- not run
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/face_turn_20261226/portrait_wide_uniform/ と portrait_wide_natural/ のindex.html・random.js・viewer.js・generator/motion.py・README.txt・SHA256SUMS.txt。設定差分は outputs/face_turn_20261226/wide_xy5_settings.zip。各work/vertical_motion.log、vertical_ui.log に検証結果。
+
+検証と意図:
+
+- 各13人分の軌道をメモリ上で計算。全人物で2秒超の縦移動あり、5秒以内。倍率は2秒以内。従来の軌道も各18720コマ再現。Node.jsで各100回の再抽選とCSVの出力を確認、実ブラウザー再生は未確認。既存動画とCSVを含む変更対象外のファイルのSHA256一致、動画を含まない差分ZIPのCRC検査に合格。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=face-wide-vertical5-20261226 -->
+
 <!-- dev-journal-entry:start id=vitl-query-deferred-20261226 -->
 ### 19:54 JST — ViT-L Queryを最後に移し、R129 Cのキーポイント比較を先頭に変更
 
