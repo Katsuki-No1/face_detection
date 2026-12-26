@@ -52,40 +52,45 @@
 <!-- dev-journal-entry:end id=portrait-random-20261226 -->
 
 <!-- dev-journal-entry:start id=part01-submitted-postprocess-comparison -->
-### 17:18 JST — part01 ViT-S/C20 comparison with submitted Face V3 postprocessing
+### 17:34 JST — part01 ViT-S/C20 comparison with submitted Face V3 postprocessing
 
 - ID: `part01-submitted-postprocess-comparison`
-- 状態: `in_progress`
+- 状態: `completed`
 - 記録元: `Codex`
 - Git: `409180b5711d` (`dirty`)
 
 #### 1. 設計意図・判断根拠
 
-- Apply the unchanged Face V3 release 2036e48c tracking, cleanup and DP to saved baseline/C20 outputs. Native config matches submitted ZIP byte-for-byte. Face IoU .8, point dnorm .1, coverage .97, target interval4; no video-based parameter tuning.
+- Apply unchanged Face V3 release 2036e48c tracking, cleanup, keyframe DP and interpolation to saved baseline/C20 predictions. Native config matches submitted ZIP. Face IoU .8, point dnorm .1, coverage .97, native CLI interval4. No parameter selection on part01.
 
 実装:
 
-- Isolated input adapters and output folder; existing raw JSONL, registry, weights and submitted source tree remain unchanged. Baseline appearance extraction uses original RGB and authenticated current detector. C20 uses authenticated prior auxiliary cache with exact ellipse/score equality.
+- Isolated input adapters and output folder. Existing raw JSONL, model registry, weights, C20 original SQLite and vendor source preserved. Baseline original boxes/ellipses/points/scores checked exactly across 18000 frames; only missing DINO appearance added using frozen authenticated model. C20 auxiliary cache matches all 14629 saved ellipses/scores exactly.
+- C20 has no point head: old V4 Query epoch26 auxiliary points support submitted DP. Comparison shows face ellipses only. V4 unordered point slots pass unchanged through native fixed-index DP. Reader-only compatibility model alias retains actual identities in metadata.
 
 #### 2. 学習条件・学習結果
 
 条件:
 
-- not run. All models frozen; no loss/optimizer. C20 auxiliary points come from old V4 Query epoch26 and are only postprocessing inputs; final comparison displays face ellipses only.
+- not run. No optimizer/loss/weight update. Baseline FACE50/Query20 EMA with saved face .38916015625 and point .67578125; C20 alpha .10 face .33. Submitted postprocess score_min .314453125, point presence .59716796875; common existing scene cuts.
 
 結果:
 
-- In progress: baseline missing appearance features are being extracted; C20 CPU tracking/DP running.
+- Postprocessing completed and native quality criteria passed for both. Baseline observations 13843 -> 13826 (3 duplicate + 14 transient removed), 3458 face keyframes, face coverage 1.0, point coverage .9966464551, 251.15s. C20 14629 -> 14594 (3 duplicate + 32 transient), 3649 face keyframes, face coverage 1.0, point coverage .9919102869, 255.41s. Coverage measures input agreement, not GT accuracy; removed observations are not proven false positives.
+- Baseline appearance extraction443.12s; C20 appearance/auxiliary points reused from authenticated prior cache, so these costs are not a fair end-to-end speed comparison. Render and full decode validation369.95s.
 
 #### 3. 出力・検証・可視化
 
 出力:
 
-- overlay/compare_model/part01_baseline_vitl_freeze_c20_v3_20261226/submitted_postprocess_2036e48c
+- overlay/compare_model/part01_baseline_vitl_freeze_c20_v3_20261226/submitted_postprocess_2036e48c/report.md
+- overlay/compare_model/part01_baseline_vitl_freeze_c20_v3_20261226/submitted_postprocess_2036e48c/comparison_before_after.mp4 (top baseline, bottom C20; left raw, right processed), baseline_postprocessed.mp4, temporal_c20_postprocessed.mp4
+- overlay/compare_model/part01_baseline_vitl_freeze_c20_v3_20261226/submitted_postprocess_2036e48c/plan.json, submitted_config.yaml, cuts.json, input_audit.json, output_audit.json, completion.json; per-model masks.sqlite, predictions.jsonl, success.json
 
 検証と意図:
 
-- Input cuts initially lacked required schema_version=1; input-schema failure and original input retained, schema corrected without changing cut frames or algorithm thresholds. C20 all 18000 frames exactly match current raw predictions.
+- All 3 videos: H.264/yuv420p,30fps,600s,18000 frames,full decode passed. All postprocessed source observation IDs unique and frame-aligned; no synthesized gap observations. Changed ellipse geometry: baseline11018/C2011703. Registry/raw predictions/vendor sources rechecked unchanged after completion.
+- Initial C20 attempt failed before processing because cuts lacked schema_version. Original invalid cuts and failure log retained; schema_version=1 added without changing cut frames/thresholds. prepare script corrected. Both isolated scripts parsed successfully. No GT labels for part01; GT basic/occlusion/profile accuracy N/A.
 
 #### 4. 結果に対するユーザーの考え・認識
 
