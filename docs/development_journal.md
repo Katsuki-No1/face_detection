@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=part01-baseline-temporal-postprocess-e -->
+### 18:57 JST — ViT-S baselineへ既存Temporal E後処理を適用
+
+- ID: `part01-baseline-temporal-postprocess-e`
+- 状態: `in_progress`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- ユーザー指定でC20専用E処理をViT-S baselineに適用し提出版と比較。既存ablation_dpとalign_segmentをそのまま使用、IoU>0.9、全体充足率97%、目標キー数/点による選択なし。元C20と同じlambda候補を含む既存探索設定を維持。
+
+実装:
+
+- 保存済みbaseline readerの顔・点・外観特徴をCPUで処理。baseline登録と入力SHAを確認し、追跡対応とcleanup結果が提出版と完全一致。新規出力先のみ書込み。モデル/学習/配布ソース変更なし。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run. baseline FACE50/Query20 EMA、元顔閾値 .38916015625、点表示 .67578125、点時間対応の判断はE既定 .69775390625。GPU/モデル再推論なし。
+
+結果:
+
+- 追跡/cleanup完了、13843->13826顔観測（重複3、短時間の孤立観測14を除去）。1観測frameだけの顔3群のうち2群を除去、1群は近傍supportにより保持。現在CPUキーフレーム選択中。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- overlay/compare_model/part01_baseline_vitl_freeze_c20_v3_20261226/baseline_temporal_postprocess_E_iou090
+
+検証と意図:
+
+- 単発除去は観測frame数<=5、最大score<.5、同scene前後30frame/顔サイズ正規化中心距離<=1内に別顔score>=.6がない場合。高信頼度の1frame検出も一律削除する処理ではない。元ソースに変更せず判定結果を記録した。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=part01-baseline-temporal-postprocess-e -->
+
 <!-- dev-journal-entry:start id=natural-diverse-ten-20261226 -->
 ### 18:51 JST — Naturalの顔回転を架空の成人10人に展開し、5点と透過動画を作成
 
