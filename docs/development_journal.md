@@ -10,6 +10,48 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=vitl-best20-query-20261226 -->
+### 14:28 JST — ViT-Lのepoch 20を採用し、キーポイントの検出crop準備中にユーザー指定で一時停止
+
+- ID: `vitl-best20-query-20261226`
+- 状態: `in_progress`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- ViT-L全層更新のFACE・楕円はepoch 46保存後にWSLが中断。検証bbox mAP最高のepoch 20 EMAをユーザー指定で採用。自動早期終了・収束として扱わない。HEADなし全画面FACE→顔cropのキーポイントへ引き継ぐ。
+
+実装:
+
+- scripts/queue_vitl_best20_20261226.py register / supervise。旧実行記録はoutputs/diagnostics/v4_resume_20261225/attempts/interrupted_epoch47_20261226に保存し、bestとlastは同じファイルシステム上のハードリンクで保全。既存の統括workerを再利用し、Query準備・4検査・本学習、ViT-SのFACEと点DINOを固定するR129 Cと対応比較、Temporal方式Bの4検査と本学習40 epochまでを登録。
+- 14:27 JST ユーザー指定の一時停止。対象のPID、起動時刻、作業先、コマンドを照合し、子2488にSIGSTOP、統括2401と子だけのsystemdユーザースコープをfreeze。GPUコンテキストと排他は保持。自動再開なし。明示指示があるまで再開しない。監視のみ3時間ごとに継続。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- face_pose_v4_output2_v3_split_20261219_r2。QueryはViT-L epoch20 EMAを初期値に初回から全層更新、seed42、実効64、最大40、val毎epochの型内1対1条件付きF1@NME0.10で選択。学習率backbone 1.25e-5、head 5e-4。
+
+結果:
+
+- FACEの検証bbox mAP 0.7580220738094414。epoch20/46のCRCとCPU復元を確認。Queryのval 1992枚中の対応顔選定を完了し、検出推論中に一時停止。Query検査・本学習、R129 C、Temporal本学習はnot run。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/diagnostics/v4_resume_20261225/selection_epoch20_20261226.json、queue/{dispatch,launch_verified,status,pause}.json。重みはoutputs/experiments/v4_triplet_20261219_vitl_unfreeze_face/checkpoints/{best_val_map,last}.pt。
+
+検証と意図:
+
+- 依存SHA、4つのFACE検査記録、先行実験を照合。関連pytest 26件成功。GPU空き4回確認後に準備起動。一時停止後のscope frozen 1、所属2プロセス、CPU使用時間の停止と次段未着手を確認。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=vitl-best20-query-20261226 -->
+
 <!-- dev-journal-entry:start id=mosaic-develop-pull-5f08ea692 -->
 ### 14:25 JST — Mosaicの公式developを7.0.1へ更新
 
