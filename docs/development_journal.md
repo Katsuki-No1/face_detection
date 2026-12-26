@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=part01-submitted-postprocess-comparison -->
+### 17:18 JST — part01 ViT-S/C20 comparison with submitted Face V3 postprocessing
+
+- ID: `part01-submitted-postprocess-comparison`
+- 状態: `in_progress`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- Apply the unchanged Face V3 release 2036e48c tracking, cleanup and DP to saved baseline/C20 outputs. Native config matches submitted ZIP byte-for-byte. Face IoU .8, point dnorm .1, coverage .97, target interval4; no video-based parameter tuning.
+
+実装:
+
+- Isolated input adapters and output folder; existing raw JSONL, registry, weights and submitted source tree remain unchanged. Baseline appearance extraction uses original RGB and authenticated current detector. C20 uses authenticated prior auxiliary cache with exact ellipse/score equality.
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run. All models frozen; no loss/optimizer. C20 auxiliary points come from old V4 Query epoch26 and are only postprocessing inputs; final comparison displays face ellipses only.
+
+結果:
+
+- In progress: baseline missing appearance features are being extracted; C20 CPU tracking/DP running.
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- overlay/compare_model/part01_baseline_vitl_freeze_c20_v3_20261226/submitted_postprocess_2036e48c
+
+検証と意図:
+
+- Input cuts initially lacked required schema_version=1; input-schema failure and original input retained, schema corrected without changing cut frames or algorithm thresholds. C20 all 18000 frames exactly match current raw predictions.
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=part01-submitted-postprocess-comparison -->
+
 <!-- dev-journal-entry:start id=portrait-pitch-20261226 -->
 ### 17:12 JST — 3Dポートレートの縦360度回転と肩を固定した上下動
 
