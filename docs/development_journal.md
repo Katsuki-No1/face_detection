@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=portrait-woman-5pt-20261226 -->
+### 15:51 JST — 見本の顔立ち・髪・肌に寄せた女性の3D回転動画と5点投影
+
+- ID: `portrait-woman-5pt-20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 添付見本を目視で参照し、モデル変更と立体的な前髪、輪郭、笑顔、肌と照明の調整を行った。前版の出力寸法と全点遮蔽時の選択解除を維持。
+
+実装:
+
+- outputs/face_turn_20261226/portrait/work/ で Mint の CC0 素材 https://mint.gg/free-3d-models/southeast-asian-woman-head を使用。style.py、wardrobe.py、render.cpp、video.py で描画。landmark_projection.py で新しい正面の瞳・口角4点と鼻領域の最前頂点から全フレームの投影、可視性と選択状態を再計算。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run
+
+結果:
+
+- not run
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/face_turn_20261226/portrait/portrait.zip に左右85度と360度の点あり・なしMP4、CSV、プレビュー、基準座標、説明を収録。
+
+検証と意図:
+
+- work/verify.py で4本を全復号。各176×190、60fps、600フレーム。正面両瞳間46.725px。全6000座標の再投影を照合。選択4600点の表示と360度版157〜436の全解除を確認。代表画像と境界を目視、ZIP全10件CRC正常。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=portrait-woman-5pt-20261226 -->
+
 <!-- dev-journal-entry:start id=baseline-r2-inference-audit-20261226 -->
 ### 15:51 JST — 現行 V4 r2 baseline の推論速度と CPU 前処理の調査
 
