@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=face-turn-3d-selection-20261226 -->
+### 15:43 JST — 顔の5点がすべて遮蔽されたフレームで全選択を解除
+
+- ID: `face-turn-3d-selection-20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 顔の裏側に全点の輪が残らないよう、1点以上が見えるフレームだけ5点を一括選択する。各点の可視性と投影座標は保持する。
+
+実装:
+
+- outputs/face_turn_20261226/work/select_landmarks.py で各フレームのvisibleの論理和を5行のselectedに記録し、選択時のみ点と輪を描画。左右往復版は全フレーム選択のため元の全点表示版を複製。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run
+
+結果:
+
+- not run
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/face_turn_20261226/face_selected.zip に face_360_selected と face_turn_selected の MP4、CSV、説明を保存。切替確認画像は work/selected_check.jpg。
+
+検証と意図:
+
+- 各600フレームのCSVと復号画像を確認。360度版は0始まり192〜419の228フレームで全解除。非表示1140点の輪の領域は元画像との平均絶対差が最大2.20/255。選択1860点と左右往復3000点の表示色を確認。191、192、300、419、420を目視確認。ZIPのCRC検査成功。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=face-turn-3d-selection-20261226 -->
+
 <!-- dev-journal-entry:start id=face-turn-3d-landmarks-20261226 -->
 ### 15:08 JST — 顔回転動画の5点投影座標と可視性の記録・動画への描画
 
