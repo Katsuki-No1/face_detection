@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=natural-travel-zoom-20261226 -->
+### 19:21 JST — Naturalの回転に独立した移動と拡大縮小を追加
+
+- ID: `natural-travel-zoom-20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 全13人・22パターンで既存Naturalの回転を保持。各人の横移動、縦移動、拡大縮小に独立した時刻と乱数系列を付け、各区間で方向・速度・持続時間を再抽選する。4条件の比較では同一人物の軌道を共有。画面端での欠けと区間更新時の停止を防ぐ。
+
+実装:
+
+- 候補の上限を横560 px/s、縦320 px/s、倍率0.55/秒とした。0〜2秒から60 Hzに量子化し最短1コマ。位置と倍率を制約した上で0.09秒のフィルタを2段適用し、各人の移動幅と倍率差を確保できるシードを採用。GPUで頭部を再描画し、縮小時に見える服と肩を延長した。頭部の遮蔽は平行移動・等方拡大縮小で変わらないため、再投影の深度判定と異なる22点も前回のラベルを継承した。再生ページは完成版と透過頭部を使う再抽選プレビュー、CSV出力に対応。既存動画、学習、登録設定は変更していない。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run
+
+結果:
+
+- not run
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/face_turn_20261226/portrait_travel/ に index.html、preview.mp4、compare_4.mp4、clips/、all_points.csv、all_events.csv、all_motion.csv、generator/、natural_motion.zip を作成。work/{movies.log,summary.log,verified.json,ui.log,package.log} が検証記録。
+
+検証と意図:
+
+- 24秒・1920×1080・60 fps。個別44本・比較2本を全復号。5点表示の全158,400点で描画色を確認。遮蔽18,285点。11〜13のA〜Dで座標差0。前回の透過頭部矩形の投影による最小余白約59 px。全1,191区間で連続性を検査。Nodeで22本の座標と100通りの再抽選・全点解除を確認。実ブラウザー再生は未確認。ZIP 137ファイルのCRC検査に合格。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=natural-travel-zoom-20261226 -->
+
 <!-- dev-journal-entry:start id=mosaic-v3-part01-open-20261226 -->
 ### 19:14 JST — Mosaic Studio 7.0.1でpart01の提出版V3推論結果を開く
 
