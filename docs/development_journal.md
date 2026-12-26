@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=temporal-synthetic-keypoint-plan-20261226 -->
+### 20:22 JST — 時系列顔5点データの条件精査・計画書作成と先行処理の中断
+
+- ID: `temporal-synthetic-keypoint-plan-20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 依頼変更により成果物は条件精査と計画に限定。連続表情、測光、1〜5人、遮蔽順、正解と実検出のcrop、既存selectedと型内1対1対応を整理し、人物数と学習窓数の偏りを分ける。100本の本数配分とfpsは提案値として明記。
+
+実装:
+
+- 方針変更前は既存の合成顔を用いて全画面動画、座標、確認映像を作成し、凍結V4 r2 FACE epoch50 EMA・val閾値0.38916015625で検出とcrop作成を進行。変更受信時にレンダリングは終了済み。今回の実検出・crop・監査の3処理のみ停止。以後は計画書と記録のみ。再開・予約・学習なし。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run
+
+結果:
+
+- not run
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- docs/temporal_synthetic_keypoint_plan_20261226.md が今回の計画書。先行データは outputs/face_turn_20261226/temporal_100/ に残存。logs/render.log、detector.log、crops.log、audit.log と各出力を参照。train.jsonl は未完のデータを含み学習用に未確定。
+
+検証と意図:
+
+- 計画書の9条件と前提、参照先を点検。変更以前の生成は100本、全画面200トラック、検出38本、crop37本、検査37本で中断。各対象の停止を確認。先行データの全件検証は未完了。完了区分は設計文書に限る。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=temporal-synthetic-keypoint-plan-20261226 -->
+
 <!-- dev-journal-entry:start id=part01-baseline-conservative-temporal-support -->
 ### 20:05 JST — Baseline part01: 明確な重複だけを除去する保守的な近傍支持
 
