@@ -10,6 +10,48 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=baseline-r2-inference-audit-20261226 -->
+### 15:51 JST — 現行 V4 r2 baseline の推論速度と CPU 前処理の調査
+
+- ID: `baseline-r2-inference-audit-20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 全画面 FACE・楕円 EMA50 → Query EMA20、HEAD なし。val 固定閾値 0.38916015625 / 0.67578125 を保持。標準 SQLite と比較用動画経路の差を分け、前処理・入出力を単独測定。
+
+実装:
+
+- 診断先に CPU 計測・既存記録の集計スクリプトと結果を保存。標準実装、登録、設定、重み、配布物は変更なし。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run。新規 GPU 推論なし。part01 1280×720、先頭32枚の RGB 前処理と先頭600枚の入出力を測定。
+
+結果:
+
+- not run。既存の4枚比較経路は全18000枚を469.04秒、38.38fpsで処理。標準 SQLite の全体 FPS は未測定。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/diagnostics/baseline_r2_inference_audit_20261226/report.md, cpu.json, io.json, summary.json, bench_cpu.py, bench_io.py, summarize.py
+- overlay/compare_model/part01_baseline_vitl_freeze_c20_v3_20261226/baseline/success.json
+
+検証と意図:
+
+- 32枚の入力テンソルが全案で一致。CPU 前処理中央値は1枚で7.72→6.31ms、4枚時は1枚あたり11.80→3.94ms。既存動画の登録・出力 SHA、全フレーム連番と時刻を照合。検出固定で Query 呼び出しは13667→3458回。4枚化後の全出力同等性と総合短縮率は未検証。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=baseline-r2-inference-audit-20261226 -->
+
 <!-- dev-journal-entry:start id=part01-baseline-vitl-c20-submitted-v3-comparison -->
 ### 15:46 JST — part01 four-model inference and submitted V3 asset audit
 
