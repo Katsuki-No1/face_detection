@@ -10,6 +10,51 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=v4-triplet-vitl-freeze-checkpoint-cleanup-20261226 -->
+### 20:37 JST — V4 r2 ViT-L固定版の検証重みと本学習lastを整理し、再開用bestを保全
+
+- ID: `v4-triplet-vitl-freeze-checkpoint-cleanup-20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- V4 r2 のViT-L固定条件に限定。DINOv3事前学習重み、従来の保護指定、全層更新、登録baseline、評価記録を保持。
+
+実装:
+
+- 凍結FACEとQueryのoverfit・small_scale各1本と本学習last各1本を削除。保留した本学習best 2本は一時停止中のv4_resume_20261225が再開時に実ファイルのSHAを照合する。登録、キュー、起動中の処理は変更なし。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run。保存済みのV4 r2 FACEおよびQueryのbackbone_policy=freezeを確認。
+
+結果:
+
+- not run。既存の両学習成功記録、事前検査、比較動画18000フレームの推論完了を照合。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/diagnostics/v4_triplet_20261219/freeze_cleanup_20261226/preflight.json、deleted.jsonl、result.json に対象、SHA、保護範囲、削除後の状態を記録。
+
+検証と意図:
+
+- 6本の削除を確認。割当15,472,467,968 bytes（14.41 GiB）。保護17ファイルの実体情報および証跡25件のSHA不変。再開に必要なFACE epoch45・Query epoch31のbestと事前学習DINOは削除前にSHA照合。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> **ユーザー原文:**
+>
+> ViT-Lの学習済み重みについて、ViT-Sよりも強力であるとはならなかったので、削除対象
+> 事前学習済み重みは残して、v4で学習したものは削除していいや
+> freezeのみ
+<!-- dev-journal-entry:end id=v4-triplet-vitl-freeze-checkpoint-cleanup-20261226 -->
+
 <!-- dev-journal-entry:start id=keypoint-motion-c-v4-20261226 -->
 ### 20:36 JST — V4 r2 5点Query RefinementへのMotion C接続とCPU検証
 
