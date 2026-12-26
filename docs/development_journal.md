@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=portrait-uniform180-20261226 -->
+### 17:53 JST — Uniform版の縦横の目標角速度を各軸180度/秒までに変更
+
+- ID: `portrait-uniform180-20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 前回の自由回転の速度だけを見直し、左右と上下の独立タイマーと5点表示・全遮蔽時の全解除を維持する。前回版と自然な首振り版を保持。
+
+実装:
+
+- portrait_pair の uniform_pair と同じseed 20262364、縦20区間・横24区間、0～2秒の独立タイマーで各軸0～180度/秒の一様抽選。前回と同じ平滑化を行い全フレームを再描画し、新しい角度に対する座標と遮蔽を算出。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run
+
+結果:
+
+- not run
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/face_turn_20261226/portrait_uniform180/ の uniform_180_5points.mp4、座標・速度・抽選履歴のCSV、プレビュー、review.html、README.txt、uniform_180.zip。work/ 内に処理コードと検査記録。
+
+検証と意図:
+
+- work/motion.log で44区間の方向と切替時刻、全1440フレームで前回の半分の速度であることを照合。合成角速度は平均94.18度/秒、最大168.04度/秒。work/verify.log で24秒・60fps・1080角、時刻抜けと重複なし、表示対象5365点の欠落なし、全点解除6区間367フレームを確認。work/review-test.log はNode上での表示ロジック確認で実ブラウザー再生は未確認。ZIP内7ファイルの原本一致とSHAを検査。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=portrait-uniform180-20261226 -->
+
 <!-- dev-journal-entry:start id=portrait-random-20261226 -->
 ### 17:32 JST — 縦・横の方向、速度、継続時間を独立に抽選する3D顔の5点動画
 
