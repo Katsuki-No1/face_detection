@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=portrait-random-20261226 -->
+### 17:27 JST — 5点表示付き3D顔の斜めランダム回転と4方向抽選の比較
+
+- ID: `portrait-random-20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 正面へのリセットを設けず方向・角速度・継続時間を区間ごとに抽選。計算待ちを避けるため、時間切れのタイミングで決める処理を事前に実行。縦と横の動きを重ねるために軸別抽選版と、4方向を一つずつ一様抽選する比較版を作成。
+
+実装:
+
+- portrait_pitch の3D形状と5点アンカーを維持。diagonalは肩を固定し、横±76度・縦−24～31度を超える指示を再抽選。低中速側の分布を採用。four_wayは上下左右いずれかと0～360度/秒・0～2秒を一様抽選して胸像を回転。速度を段階的に切り替え、正射影と奥行きで可視性を計算。全点遮蔽時は全解除。重なった点は近い中心の色を使用。各600候補から方向の広がり等でseed 20261788と20261333を選択。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run
+
+結果:
+
+- not run
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/face_turn_20261226/portrait_random/ に diagonal_5points.mp4、four_way_5points.mp4、各方式の座標・抽選区間・角度速度CSV、確認画像、review.html、README.txt、random_face_5points.zip。work/ に motion.py、model.py、track.py、hits.cpp、render.py、verify.py、各検査記録を保存。
+
+検証と意図:
+
+- work/verified.log と各 *_report.json で2本計2880フレームを検査。各1080角、60fps、24秒。重複フレーム・時刻抜け・表示対象12600点の欠落なし。全解除9区間360フレームで非表示を無印レンダーと照合。再投影差0.001px未満。diagonalで両軸が毎秒5度超は1301フレーム、正面付近は119。Nodeでレビュー画面の時間送りと全フレームの表示値を検査し、実ブラウザー再生は未確認。ZIP内12件を原本と照合、work/manifest.sha256一致。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=portrait-random-20261226 -->
+
 <!-- dev-journal-entry:start id=part01-submitted-postprocess-comparison -->
 ### 17:18 JST — part01 ViT-S/C20 comparison with submitted Face V3 postprocessing
 
