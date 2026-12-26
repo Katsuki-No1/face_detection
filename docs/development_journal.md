@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=face-wide-zoom-padding-20261226 -->
+### 19:51 JST — 顔の倍率0.1〜4倍・画面外を含む1.25倍の移動領域と左右移動5秒
+
+- ID: `face-wide-zoom-padding-20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- UniformとNaturalの回転を維持し、頭部の基準位置を映像幅・高さ各1.25倍の2400×1350領域で動かす。水平方向±1200、垂直方向±675画素で元映像の外を許容。横移動の各区間を最長5秒に延長し、縦と倍率は独立に最長2秒。拡大縮小の速度上限は先の提案値1.2/秒、横・縦は560・320 px/秒。
+
+実装:
+
+- 以前の成果物を保持し、両版を別フォルダで3D描画。1920×1080、60 fps、24秒、各13人22条件。画面外の投影点は座標を保持してout_of_frame=1、visible=selected=0。閉眼は可視、頭部・眼鏡フレームの遮蔽を保持し、可視点がなくなれば全点解除。再抽選画面に位置図と時間上限を追加。比較動画は追尾クロップなし。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run
+
+結果:
+
+- not run
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/face_turn_20261226/portrait_wide_uniform/wide_uniform.zip と outputs/face_turn_20261226/portrait_wide_natural/wide_natural.zip。各ディレクトリにpreview.mp4、scale.jpg、index.html、clips/、points/、all_points.csv、clip_stats.csv、all_motion.csv、all_events.csv、closed_check.csv、generator/。work/のverified.json、info.json、ui.log、show.log、reproduction.log、package.logで検査。
+
+検証と意図:
+
+- 各版47本を全コマ復号、158400点の投影・表示・選択を照合。実測倍率はUniform 0.128646〜3.990676、Natural 0.118422〜3.967720。実収録の横移動最長は4.983秒と4.917秒、画面外は65376点と41438点。開眼と閉眼の判定差0件。両版とも保存シードから18720コマを再現、Node.jsで各100回の再抽選とCSV保存を確認。実ブラウザー再生は未確認。ZIPの全141・139件のCRCと収録物のSHA256を照合。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=face-wide-zoom-padding-20261226 -->
+
 <!-- dev-journal-entry:start id=part01-baseline-gap-only-support-cleanup -->
 ### 19:36 JST — Baseline part01: 近傍支持を現在顔の有無とconfで分岐
 
