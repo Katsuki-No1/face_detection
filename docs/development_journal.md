@@ -11,40 +11,41 @@
 ## 2026-12-27
 
 <!-- dev-journal-entry:start id=r129-points-20261227-progress -->
-### 00:29 JST — R129 C点モデル本学習の定期確認
+### 03:33 JST — R129 Cの早期終了とV4 r2の同一検出cropによる比較結果
 
 - ID: `r129-points-20261227-progress`
-- 状態: `in_progress`
+- 状態: `completed`
 - 記録元: `Codex`
 - Git: `409180b5711d` (`dirty`)
 
 #### 1. 設計意図・判断根拠
 
-- 動画生成後の連続学習で本学習の検証結果と再開用重みを確認。
+- R129 C点モデルがV4 r2のQueryと比べて点検出と位置推定を改善できるか確認。
 
 実装:
 
-- 現行キューのPID・実行引数・作業先・成功記録を確認。学習条件の変更や重複起動なし。
+- scripts/queue_after_video_20261226.py の本学習と比較の完了記録を確認。学習条件やbaseline登録の変更、重複起動なし。
 
 #### 2. 学習条件・学習結果
 
 条件:
 
-- V4 r2のFACEと点DINOは固定。実効64、microbatch16、最大40、最小10、patience5。対応顔かつ有効点ありの型別F1@NME 0.10で重みを選択。
+- V4 r2のFACEと点DINOを固定、点epoch20 EMAとR129から開始。seed42、lr 1e-4、実効64、microbatch16、最大40、最小10、patience5。対応顔かつ有効点ありの型別F1@NME 0.10で選択。共通の点閾値0.70で比較。
 
 結果:
 
-- 12月27日00:29 JST時点でepoch 8、1060/2008更新。val 2548有効顔、11283点。epoch 3が暫定bestでF1 0.958375、NME 0.014862、遮蔽点NME 0.032278。epoch 7のF1 0.953147。比較評価は未実施。
+- 00:29時点の暫定bestはepoch 3。最終bestはepoch 9でval F1 0.960124。以後5回改善なし、epoch 14で早期終了。
+- baseline→R129 C。valの有効2548顔・11283点（遮蔽1636点）でF1 0.960199→0.960124、NME 0.014595→0.014226、遮蔽点NME 0.032543→0.031087。testの有効2522顔・11081点（遮蔽1673点）でF1 0.963415→0.963288、NME 0.014243→0.013970、遮蔽点NME 0.030663→0.028953。F1は僅かに低下し、位置誤差は低下した。全段の評価や横顔別集計は今回の比較契約外。
 
 #### 3. 出力・検証・可視化
 
 出力:
 
-- outputs/experiments/r129_v4_c_points_20261219/{history.json,checkpoint.json,progress.json}、outputs/diagnostics/v4_resume_20261225/queue/status.json、W&B u1daqvsi
+- outputs/experiments/r129_v4_c_points_20261219/{history.json,checkpoint.json,completion.json,best.pt,last.pt}、outputs/evaluations/r129_v4_c_points_20261219/{val,test,comparison}.json、W&B u1daqvsi
 
 検証と意図:
 
-- best.ptとlast.ptのSHA256をcheckpoint.jsonと照合。
+- best・lastのSHA、各工程の成功記録と引継ぎ、比較の集計、W&B同期終了を確認。03:33 JSTに後続の全時空間Top16は4ゲート通過、40 epoch固定の本学習でepoch 4。W&B tt675oal、PIDと実行先を照合。
 
 #### 4. 結果に対するユーザーの考え・認識
 
