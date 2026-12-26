@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=vitl-query-deferred-20261226 -->
+### 19:54 JST — ViT-L Queryを最後に移し、R129 Cのキーポイント比較を先頭に変更
+
+- ID: `vitl-query-deferred-20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- ユーザーの後回し指定は採用済みFACEの重みを保持し、未着手のViT-Lキーポイント準備・4検査・本学習を末尾へ移すものとして反映。R129 Cは既存ViT-S FACE50とQuery20、Temporalは同じFACE50から独立に開始できる。
+
+実装:
+
+- scripts/queue_vitl_best20_20261226.py、scripts/queue_v4_resume_20261225.pyで25段階の実行順、子処理の呼出し、排他取得、完了判定を更新。R129 CとTop16のGPU処理は子で排他、FACE EMAとViT-L Queryは統括で排他。Temporal計画の前提条件の記述を修正。3時間監視も更新。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- V4 r2、先行5本の結果を継承。①ViT-S検出器と点DINOを固定しR129 Cの点head・R・cutoffを学習（実効64、最大40、val条件付き型別F1@.10）、同一検出cropでval/test比較。②全時空間Top16は3層、動画1815＋静止画1815/epoch、検出と楕円、実効16、trainのみ40。③WIDER初期値ViT-S FACE・楕円はEMA decayのみ0.999633に変更、実効16、最大70、val bbox mAP。④ViT-L FACE best20 EMAでQuery全層更新、実効64、最大40。
+
+結果:
+
+- not run。GPU解放済み一時停止を維持。自動再開なし。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/diagnostics/v4_resume_20261225/queue/{dispatch,resume_ready,status}.json。新dispatch 0d5790d567e7b4620715673dd9f6ddb0772601e0cd4cca1feb7a7eb0ca9949c1。旧版は同実験attempts/before_vitl_last_20261226配下。
+
+検証と意図:
+
+- CPUで356依存と37継承ファイルを照合。38テスト合格。旧Motionのtest_clips_keep_temporal_boundaries_and_cover_allは旧baseline_registry不一致で変更前にも失敗し、最終実行から除外。現行Top16 r2の全40 epochについて動画区間と全フレーム網羅を確認。模擬workerで全25段階と各グループ失敗時の停止、排他を確認。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=vitl-query-deferred-20261226 -->
+
 <!-- dev-journal-entry:start id=face-wide-zoom-padding-20261226 -->
 ### 19:51 JST — 顔の倍率0.1〜4倍・画面外を含む1.25倍の移動領域と左右移動5秒
 
