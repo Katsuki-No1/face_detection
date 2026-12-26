@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=natural-eyewear-closed-20261226 -->
+### 19:04 JST — 若い日本人女性を想定した3D頭部3人の開閉眼と眼鏡の有無を比較
+
+- ID: `natural-eyewear-closed-20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 前回の10人を保ち、22歳・26歳・28歳の架空の女性を追加した。人物ごとに開眼と閉眼、眼鏡の有無を組み合わせた4条件を比較する。6背景とNaturalの回転軌道（seed 20261255）および人物ごとの眉・口の動きは共通とした。
+
+実装:
+
+- Z-Image-Turboで正面と閉眼の素材を作成。目頭・目尻を合わせてまぶたの質感を切り替え、共通の頭部形状を個別に調整した。金色の丸眼鏡、黒縁、赤茶色のボストン型のフレームとレンズを立体描画。虹彩中心の推定位置を残し、まぶた・不透明なフレーム・頭部による遮蔽を別々に記録。透過動画、点ありと点なしMP4、座標、比較用ページを作成。今回の生成用一時ダウンロードはハッシュ照合後に除去し、正面素材と形状を保持した。既存動画・学習やモデル登録に変更なし。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run
+
+結果:
+
+- not run
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/face_turn_20261226/portrait_eyewear/ の compare_12.mp4、preview_clean.mp4、index.html、all_13.html、all_points.csv、eyewear_12.zip、README.txt。検証記録は work/{alpha_check.log,verify.log,verification.json,checkset.log,ui.log,finish.log}。all_13.html は同階層の旧 portrait_diverse も参照し、追加分のZIPとは別。
+
+検証と意図:
+
+- 12条件各24秒・60fps。個別MP4計24本、透過WebM12本を全復号しマーカー欠落と可視点の頭部外れは0。86,400点のうち可視68,326、遮蔽18,074、全点遮蔽0コマ。原因別にまぶた17,280、眼鏡996、頭部296（重複あり）。4条件間で座標差0。比較動画1,440コマと点なしダイジェスト2,160コマを全復号。Nodeで12本と旧10本込み22本の切替、位置、全解除を検証。ブラウザー実機での再生は未確認。ZIP 86ファイルのCRC照合成功。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=natural-eyewear-closed-20261226 -->
+
 <!-- dev-journal-entry:start id=part01-baseline-temporal-postprocess-e -->
 ### 18:57 JST — ViT-S baselineへ既存Temporal E後処理を適用
 
