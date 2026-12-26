@@ -11,7 +11,7 @@
 ## 2026-12-26
 
 <!-- dev-journal-entry:start id=video-release-v4-motion-c-gates-20261226 -->
-### 21:19 JST — 動画生成後のV4連続学習と5点Motion Cの実写検証・ゲート接続
+### 21:32 JST — 動画生成後のV4連続学習と5点Motion Cの実写検証・ゲート接続
 
 - ID: `video-release-v4-motion-c-gates-20261226`
 - 状態: `in_progress`
@@ -37,7 +37,7 @@
 
 結果:
 
-- R129 Cは監査23,774顔・128,458サンプルを確認し、schema、gpu_step、overfitを通過。固定データのloss低下88.62%、NME 0.07088→0.00271。5点Motion Cは本学習・正式ゲートともnot run。R129 Cはsmall_scaleを実行中。本学習はnot run。
+- R129 Cは監査23,774顔・128,458サンプルを確認し、schema、gpu_step、overfitを通過。固定データのloss低下88.62%、NME 0.07088→0.00271。5点Motion Cは本学習・正式ゲートともnot run。R129 Cのsmall_scaleは20 epoch・640更新、実写valの512顔で初期F1 0.743839、epoch 19のbest 0.865462、差+0.121623を再現し合格。4/8/16すべて安全。実更新・検証が最速の16、実効64を採用し復旧も確認。21:32 JSTに本学習開始。epoch 1の実更新とW&B online同期を確認。https://wandb.ai/sato-waseda-university/face_detection/runs/u1daqvsi 。現時点の値は小規模ゲートであり本学習結果ではない。
 
 #### 3. 出力・検証・可視化
 
