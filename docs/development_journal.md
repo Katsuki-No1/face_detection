@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=uniform-travel-closed-visible-20261226 -->
+### 19:35 JST — 顔の回転・移動・拡大縮小のUniform版と両方式の閉眼時の可視判定
+
+- ID: `uniform-travel-closed-visible-20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 既存のNaturalと比較できるよう、Uniformの横・縦回転は各軸上限180°/秒を引き継ぎ、横移動560 px/秒、縦移動320 px/秒、倍率毎秒55ポイントを速度候補の上限とした。各成分ごとに向き、速度、0〜2秒の区間長を抽選し、画面内の制約と平滑化を適用。目を閉じるだけでは遮蔽にせず、頭部や眼鏡フレームによる実際の遮蔽と区別する。
+
+実装:
+
+- 各13人22条件、6背景、24秒60 fps。Uniformは反転と背面を含むため頭部を単独で描画し、点が近接するときは半径を調整。Naturalは元の軌道と元ファイルを保持し、修正版を別フォルダに生成。両版のCSVと再抽選ページで閉眼はeyes_closed=1、hidden_by_lid=0とし、全点遮蔽時は5点ともselected=0。開閉・眼鏡有無を同時に確認できる比較動画と静止画を追加。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run
+
+結果:
+
+- not run
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/face_turn_20261226/portrait_travel_uniform/uniform_motion.zip と outputs/face_turn_20261226/portrait_travel_visible/natural_visible.zip。各ディレクトリに eyes_compare.mp4、eyes.jpg、clips/、points/、closed_check.csv、all_points.csv、all_motion.csv、all_events.csv、index.html、README.txt。検査は各work/のclosed.json、ui.log、review.log、eye_video.log、package.log、Uniformのfinal_verify.json・alpha.jsonとNaturalのverified.json。
+
+検証と意図:
+
+- 各版の個別44本と比較用3本を全フレーム復号。各158,400点の可視・選択と表示色を確認。両版合計34,560件の目の開閉対応で判定差0件。Uniformで全点選択解除8,015コマ、Naturalは全点遮蔽なし。両版ともNode.jsで22条件の座標と100回の再抽選を検証、実ブラウザー未確認。ZIPの全164件・140件のCRC検査に合格。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=uniform-travel-closed-visible-20261226 -->
+
 <!-- dev-journal-entry:start id=natural-travel-zoom-20261226 -->
 ### 19:21 JST — Naturalの回転に独立した移動と拡大縮小を追加
 
