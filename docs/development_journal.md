@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=portrait-scan-multiview-20261226 -->
+### 16:52 JST — Qwenの複数視点とHUTUBSを使った3Dポートレート
+
+- ID: `portrait-scan-multiview-20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 元の生成画像の笑顔を保ち、横顔と後頭部に複数視点の質感を反映し、耳は公開3Dスキャンから形状を得る。実測と生成結果を区別。学習や既存モデル構成の変更は行わず、前回とは別の保存先を使用。
+
+実装:
+
+- 作業用フォルダにComfyUIと依存パッケージを分離。RTX 4090でQwen-Image-Edit-2511 Lightning FP8とMultiple Angles LoRAを実行。896角・4ステップ、角度8指定×2条件、seed 35194489と104215。横顔4枚・背面1枚を選び、変形位置合わせと角度別の投影でテクスチャを作成。HUTUBS pp32の両耳を縮約・変形し、頭部後方の半径を補正。元画像と合わせて唇・あご・ポニーテールを調整。推定形状として出典を記載。画像は外部に送信せず、利用後に今回取得した生成用の一時重みと分割取得メモのみ解放。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run
+
+結果:
+
+- not run
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/face_turn_20261226/portrait_scan/ の portrait_scan.zip、portrait.html、portrait.glb、showcase.jpg、portrait_views.jpg、versions.jpg、ear_detail.jpg、動画4本・CSV2本、landmark_anchors.json、references/、README.txt、work/ 内の処理スクリプトとログ。
+
+検証と意図:
+
+- 取得4モデルのSHA256照合、GLB 150159頂点・236366三角形、UV、法線、5点アンカー・NodeでのHTML描画を検査。1080角60fps各10秒、4本の各600フレームとCSV各3000行の整合を検査。選択中の点の欠落0。全点遮蔽は360度版の190〜410フレームで全5点非選択。ZIP23項目のCRC検査合格。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=portrait-scan-multiview-20261226 -->
+
 <!-- dev-journal-entry:start id=v3-profile-selection-native-labels-20261226 -->
 ### 16:45 JST — 横顔をV3基準で固定し、各版の正解で顧客V3と現行V4 r2を比較
 
