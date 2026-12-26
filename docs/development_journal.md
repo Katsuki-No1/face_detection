@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=v4_face_ema_official_20261226 -->
+### 16:05 JST — V4完成版 FACE・楕円検出器のEMA比較を1条件だけ予約
+
+- ID: `v4_face_ema_official_20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 学習済みV4 r2 ViT-Sのepoch 50 EMAを比較元に固定し、再学習や自動昇格を行わない。公式の定常時の直近1 epoch寄与率に合わせ、0.9999の3696乗とほぼ等しくなるよう1007更新用にdecayを0.999633とする。ウォームアップ1000更新は従来通り。
+
+実装:
+
+- scripts/run_v4_face_ema_official_20261226.py と configs/dinov3_deimv2/v4_face_ema_official_20261226.yaml および検査用3設定を追加。scripts/queue_vitl_best20_20261226.py と scripts/queue_v4_resume_20261225.py で既存20工程の末尾に4検査と本学習を追加し、専用ワーカーのGPU排他と成功記録に結合。共通YAMLでは二重起動を無効化し、既存の無効なMessenger診断6件の記載を依存先の後に移動。有効な既存ジョブの内容と順番は不変。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- face_pose_v4_output2_v3_split_20261219_r2 のtrain 16105、val 1992、test 2060。既存WIDER初期値 e372684d0482d27ae750ae923f4f42cd7bb8055abbaabd57c83acb111a17a97e。HEADなし960全画面、全層更新、MAL alpha 2と矩形・楕円損失。seed 0、AMP、AdamW、LR DINO 5e-6・DEIM 1e-4・楕円 5e-4。実効16、microbatch 4/8/16を検査、最大70 epoch、5 epochごとのval bbox mAP50–95最大のEMAを保存。早期終了は最小20、patience 6、min_delta 0.0005。
+
+結果:
+
+- not run
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/diagnostics/v4_face_ema_official_20261226/before/ に変更前の予約と実装を保全。outputs/diagnostics/v4_face_ema_official_20261226/cpu_preflight.json にCPU検査。outputs/diagnostics/v4_resume_20261225/queue/dispatch.json のSHA256 d960473a28aff5fe77c8a7fa636c74b817ef3a8fc98f88f5880b5988ff3ccff7。resume_ready.json は明示再開待ち。
+
+検証と意図:
+
+- CPUで20157枚の分割、モデル構築、初期値、実装と4設定の差分を照合。専用キュー354依存・37継承記録を検証、GPU解放状態。pytestでEMA・ViT-L引継ぎ・V4再開・tripletの18件合格。共通YAMLは1275件を読込可能。test_pending_models_queue_runs_all_gates_before_all_training は旧V3固定順と追加前からの実順の差で787行目が失敗。事前検査の成功記録は未作成。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=v4_face_ema_official_20261226 -->
+
 <!-- dev-journal-entry:start id=baseline-r2-cpu-fast-20261226 -->
 ### 16:02 JST — 現行 V4 r2 動画推論のバッチ化・前処理・先読みと CPU 軽量検証
 
