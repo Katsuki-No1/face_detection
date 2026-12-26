@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=vitl-query-gpu-release-20261226 -->
+### 14:40 JST — キーポイント準備を停止したままGPUを解放し、epoch 20からの再開準備を確認
+
+- ID: `vitl-query-gpu-release-20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- ユーザーの別作業にGPUを空けるため、直前の一時停止をプロセス保持から保存済み重みによる再開へ変更。次回は検証用の検出推論を含むcrop準備からやり直す。
+
+実装:
+
+- 一時停止中の専用scopeの所属、PID・開始時刻・作業先・コマンド、CPU時間を照合し、GPUを使用していた準備プロセス2488と統括2401だけを終了。旧キューと途中入力をattempts/gpu_release_20261226に保存。認証済みdispatchを同一SHAで引き継ぎ、paused_gpu_releasedに設定。3時間監視は停止状態を識別し、自動再開なし。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- ViT-L全層更新のFACE epoch20 EMAを維持、epoch46のlastも保持。再開時はQuery準備から4検査・本学習、R129 Cと比較、Temporal方式Bの検査・本学習まで20段階。
+
+結果:
+
+- not run。キーポイント本学習開始前のため学習済みの更新は失われていない。再開にはユーザーの指示が必要。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/diagnostics/v4_resume_20261225/queue/{status,resume_ready,dispatch}.json、同実験のattempts/gpu_release_20261226/{before_release.json,queue,pipeline}。再開コマンドはresume_ready.jsonに記録。
+
+検証と意図:
+
+- 対象2プロセスとscopeの終了、GPU計算プロセスなし、2ロック解放、使用量3274→632 MiBを確認。元dispatchのSHA、依存337件、引継ぎ37件、epoch20と46の重みSHA、準備先未使用をCPUで検証。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=vitl-query-gpu-release-20261226 -->
+
 <!-- dev-journal-entry:start id=baseline-refresh-r2-comparison -->
 ### 14:37 JST — 現行V4と補充V4 baselineの同一val/test比較・条件付き置換
 
