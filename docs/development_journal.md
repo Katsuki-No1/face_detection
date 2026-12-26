@@ -10,6 +10,49 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=keypoint-motion-c-v4-20261226 -->
+### 20:36 JST — V4 r2 5点Query RefinementへのMotion C接続とCPU検証
+
+- ID: `keypoint-motion-c-v4-20261226`
+- 状態: `completed`
+- 記録元: `ユーザー依頼によるサイド会話でのモデル実装`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 顔側で完了したMotion B〜Eと旧Temporal、実装済みの全時空間Cross-Attention方式Bを区別して検討。crop内の局所移動に追従でき、全画面の候補伝搬を要しないMotion Cを1案採用。顔側の224chと点側384chの相違から構造を再利用し、点側は登録EMAに補正ゼロで初期接続。点精度の優位性は未確認。
+
+実装:
+
+- 独立したtemporal_keypointsパッケージでFACE→256正方形crop→固定DINO→FlowAttention残差→既存5点headを接続。相対時刻と逆変換に基づく位置情報、検出順を保つpredict_faces、追跡ID・相互一意な近接対応、分割と履歴切断、過去限定・単画像経路を実装。既存登録や認証済みソース・重みは変更なし。
+- 型内1対1の割当を共有し、同一正解軌跡ごとに元画像の位置誤差を差分化。有効な遮蔽点は維持し、選択解除時の位置・可視教師と時系列差分を除外。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- 本学習・キュー登録はnot run。V4 r2 FACE 50 EMA→点20 EMA、HEADなし。FACEと点DINO固定、Motion Cと点headを学習対象とする。既存損失＋速度1＋加速度0.5。想定選択指標は実動画valの対応済み顔の型別F1@NME 0.10。
+
+結果:
+
+- not run。GPU gate、精度評価、配布変更なし。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- temporal_keypoints/{__init__,model,sequence,loss,check_clip,test_motion_c}.py、temporal_keypoints/README.md。接続仕様・制約・検査手順を同梱。
+
+検証と意図:
+
+- CPUで新規12件と通常の回帰20件が成功。旧test_clips_keep_temporal_boundaries_and_cover_allは現行登録のSHA不一致で停止。期待SHA 281e698d…に一致した履歴登録local_baseline_before_v4_r2_promotion_20261226.yamlを別プロセス内だけで指定し同検査1件成功。旧契約・現行登録とも不変。
+- .venv/bin/python -B -m temporal_keypoints.check_clip。portrait_wide_natural/clips/01_clean.mp4の先頭3枚とpoints/01.csvで実FACE楕円→5点各5件。初回はno_gradと勾配ありを比較して丸め差、同条件にそろえ推論・勾配ありの両方で座標と存在・可視logit完全一致。DINO勾配なし、時間出力射影へ有限非ゼロ勾配。検査時のみ検出直径を正規化に使用。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=keypoint-motion-c-v4-20261226 -->
+
 <!-- dev-journal-entry:start id=part01-nonconfidence-cues-and-gap-bridge -->
 ### 20:35 JST — Part01: conf以外の画面外楕円の診断と同一顔の短い欠落補間
 
