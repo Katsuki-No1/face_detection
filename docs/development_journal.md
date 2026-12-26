@@ -10,6 +10,48 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=temporal-synthetic-keypoint-generation-20261226 -->
+### 21:04 JST — 時系列5点の学習用動画100本を生成し、マスクとサングラスの遮蔽を検査
+
+- ID: `temporal-synthetic-keypoint-generation-20261226`
+- 状態: `completed`
+- 記録元: `100本の生成依頼と装飾品による遮蔽の追加依頼`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 1人60本、2〜5人を各10本のtrain専用とした。13人の合成人物を延べ200トラック配置し、マスク50、サングラス50、両方なし100を割当。透明眼鏡と閉眼だけでは不可視にせず、全点不可視なら全解除する。別人と物体、装飾品、自己遮蔽の原因を区別した。
+
+実装:
+
+- 1920×1080・30fps・各300コマ。NaturalとUniformの独立した動作、連続表情、測光変化を合成。3D装飾品を顔に追従させる。凍結V4 r2の全画面FACE（epoch 50 EMA、960×960、閾値0.38916015625）で実検出。1対1で対応付けた実検出と正解の256×256 cropを保存。未対応は補完せず時刻を保持。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run
+
+結果:
+
+- not run
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/face_turn_20261226/temporal_100/ 以下の rgb、labels、detector、crops、train.jsonl、all_points.csv、all_faces.csv、temporal_dataset.py、README.md、summary.json、accessory_audit.json、SHA256SUMS。確認用はindex.htmlとpreview/review.mp4、preview/temporal_crops.mp4。計画書に実施状況を追記。
+
+検証と意図:
+
+- 100本を全コマ復号。30,000コマ・60,000人フレーム・300,000点。選択253,171点、可視171,191点。全解除8,223人フレーム。独立レイ交差で装飾品遮蔽150,000点の不一致0。最大再投影誤差0.003133px、crop座標往復0.000191px。
+- 正解59,920枚と実検出50,575枚の全JPEGを読取。検出未対応1,202、曖昧117。各動画3コマから1,111枚を再生成してバイト一致。既定2,000窓、全200トラック、PyTorchの読出し成功。プレビュー2本の各300コマと時刻を確認。HTMLはNodeの模擬画面上で全コマの点数を確認。実ブラウザ再生は未確認。初回の監査で変数名が競合したため分離し、全100本を検査し直した。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=temporal-synthetic-keypoint-generation-20261226 -->
+
 <!-- dev-journal-entry:start id=baseline-r2-10min-post-20261226 -->
 ### 21:00 JST — 10分動画で現行V4 r2の最適化前後の推論とマスク後処理を実測
 
