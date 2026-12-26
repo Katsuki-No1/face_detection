@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=part01-baseline-conservative-temporal-support -->
+### 20:05 JST — Baseline part01: 明確な重複だけを除去する保守的な近傍支持
+
+- ID: `part01-baseline-conservative-temporal-support`
+- 状態: `completed`
+- 記録元: `User requested conservative branching implementation, baseline part01 application, and checking additional removals`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 短期・低conf群（5観測frame以下、最大conf<0.5）の後処理。前後30frame・conf>=0.6・同一sceneの支持を、現在の既知追跡IDの予約後にHungarianで1対1対応。支持された候補を先に保護。未対応でも、楕円IoU>=0.7・正規化中心距離<=0.2・DINO外観cos>=0.95・2frame以上の共通観測で形状外観一致・最大gap3frame・正規化移動差<=0.1をすべて満たす重複だけ削除。conf順で既に保持した相手のみが削除根拠。支持なし・ID不明・1frameのみ・曖昧は保持。閾値はpart01適用前に固定した暫定工学値でval調整済みではない。
+
+実装:
+
+- scripts/conservative_temporal_support.py、専用postprocess/render runner、19新規テストを追加。元vendorと旧成果物は不変。追跡前bbox重複除去は変更対象外（既存3件削除を維持）。Temporal EのDP/点対応/補間を再使用し、専用CPUプロセス内だけcleanupを差替え。製品既定値への昇格なし。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run. Existing baseline part01 FACE/ellipse/Query observations and cached 384D DINO appearance. CPU only; weights frozen; loss N/A. Existing E selection: input ellipse IoU>0.9 coverage>=0.97, not GT accuracy.
+
+結果:
+
+- not run. 追加削除0件。前回gap-only13821→今回13840（19観測・7群を保持へ復活）。元Temporal E13826比では14観測・5群復活。生予測13843のうち既存pretracking NMSの3件のみ削除。15.033–15.133秒と374.367秒の候補も保持。前者は近傍顔との楕円IoU0.018–0.025、外観cos約0.885–0.890で重複根拠不足。今回weak19件はuncertain_keep5、unsupported_keep14。顔キー1792。入力形状一致13425/13840=97.00144509%。基本・遮蔽・横顔GT精度は未ラベル動画のためN/A。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- /home/katsuki/projects/face_detection/overlay/compare_model/part01_baseline_vitl_freeze_c20_v3_20261226/baseline_temporal_conservative_support (comparison_gap_vs_conservative.mp4; baseline_conservative_support.mp4; candidate_changes.csv; transient_audit.json; comparison_metrics.json; retained_geometry_changes.json; plan.json; success.json; completion.json; README.md)
+
+検証と意図:
+
+- 40 tests passed (19 new +21 previous regressions, 0.36s). Covers adjacent real faces, overlap with distinct appearance/motion, one-to-one missing support, ambiguous identities, window/score/scene boundaries, missing embeddings, unsupported preservation, and surviving deletion winners. All 18000 source/output frame indices and observation IDs checked; both 600s/30fps videos fully decoded. Source hashes unchanged. Global DP re-selection changes retained ellipses at frames6076-6078 only; old/new IoUs0.851797/0.900348/0.949763 recorded separately. CPU postprocess202.55s; render+validation259.87s. Diagnostics outputs/diagnostics/part01_baseline_conservative_support/.
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=part01-baseline-conservative-temporal-support -->
+
 <!-- dev-journal-entry:start id=face-wide-vertical5-20261226 -->
 ### 20:02 JST — Uniform・Naturalの上下移動の継続時間を0〜5秒に変更
 
