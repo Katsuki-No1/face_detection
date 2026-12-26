@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=part01-baseline-gap-only-support-cleanup -->
+### 19:36 JST — Baseline part01: 近傍支持を現在顔の有無とconfで分岐
+
+- ID: `part01-baseline-gap-only-support-cleanup`
+- 状態: `completed`
+- 記録元: `User request: +/-30 frames, support confidence >=0.6, occupied/missing/unknown-identity branches`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 推論済みbaseline part01の追跡cleanupを変更。従来の5観測frame以下・最大conf<0.5を対象に、同一scene・前後30frame包含・支持conf>=0.6・正規化中心距離<=1.0を維持。現在frameに支持元と同じ追跡IDが別検出として存在すれば削除を優先。存在しなければ支持。未追跡で対応不明なら近傍の現在frame候補間でconf最大（同値は観測ID小）を優先。人物認証ではなく追跡ID。判定は観測単位で、別frameの支持を共有しない。
+
+実装:
+
+- scripts/gap_only_temporal_support.py と専用postprocess/render runnerを追加。既存vendor関数は専用CPUプロセス内だけ差替え、finallyで復元。既存Temporal EのDP・型内点対応・補間・閾値を再利用。元予測、既存動画、配布版、モデル登録は変更なし。削除は出力割当のみで入力SQLite観測は保持。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run; saved baseline observations and DINO appearance cache; CPU only; all weights frozen; loss N/A; selection metric is existing E input-ellipse IoU>0.9 coverage>=0.97, not GT accuracy.
+
+結果:
+
+- not run. 顔観測13826→13821。追加削除: frame451–454（15.033–15.133秒）と11231（374.367秒）。いずれもoccupied支持。1frame群削除2/3→3/3。既存14観測削除を維持。残存13821観測の楕円座標は旧Eと全件一致。顔キー1781→1778。元予測とのIoU>0.9一致13408/13821=97.01179365%。基本・遮蔽・横顔GT精度は未ラベル動画のためN/A。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- /home/katsuki/projects/face_detection/overlay/compare_model/part01_baseline_vitl_freeze_c20_v3_20261226/baseline_temporal_gap_only_support (comparison_previous_vs_gap_support.mp4; baseline_gap_support.mp4; transient_audit.json; comparison_metrics.json; plan.json; success.json; completion.json; README.md)
+
+検証と意図:
+
+- 21 tests passed (0.13s): inclusive window/score/distance boundaries, scene separation, occupied veto, missing support, unknown confidence and ties, per-frame decisions, scope/disabled/input immutability. Additional removed IDs exactly 458,460,462,464,8835. Both videos fully decoded: 18000 frames / 600s / 30fps. Source hashes unchanged. CPU postprocess267.04s, render+validation290.38s; no active failure. Diagnostics: outputs/diagnostics/part01_baseline_gap_support/.
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=part01-baseline-gap-only-support-cleanup -->
+
 <!-- dev-journal-entry:start id=mosaic-part01-v3-submitted-postprocess-20261226 -->
 ### 19:36 JST — part01の保存済み顧客V3推論に配布版後処理を適用し、Mosaic 7.0.1で顔キーを照合
 
