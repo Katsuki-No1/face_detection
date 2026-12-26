@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=portrait-reference-fit-20261226 -->
+### 16:07 JST — 正面生成画像に合わせた3D頭部形状と比較ビューアー・5点動画
+
+- ID: `portrait-reference-fit-20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 前回使用した額が見える女性の正面生成画像を基準に、顔立ちと輪郭のずれを減らす。前髪を追加せず、画像上の座標から正投影で顔の3D曲面を構成。奥行きと画面外の部位は推定。
+
+実装:
+
+- outputs/face_turn_20261226/portrait_hd/work/texture.png（SHA256 7aee09a7f6e03ad0688d362b9e808dd6e79d2bc848d4f66c931906db497b783b）をWSL内で参照。portrait_fit/work/locate.py で既存MediaPipe Face Mesh CPUから478点を抽出。mesh.py で形状を補間し耳、後頭部、髪、首を推定。GLBと単独HTML、2種類の動画と5点投影を作成。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run。学習・登録・YOLO実行なし。
+
+結果:
+
+- not run
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/face_turn_20261226/portrait_fit/portrait_fit.zip に portrait.html、portrait.glb、comparison.jpg、正面、動画4本、CSV2本、描画例、3D基準点と説明を収録。
+
+検証と意図:
+
+- verify.py で1080角60fpsの4本各600フレームを復号。全6000座標の整合と4680点の描画、360度版164〜427の全解除を確認。audit.py でGLBの頂点・UV・法線・テクスチャ・5点と、HTMLの描画コードをNode上で4方向確認。ブラウザの実操作は未確認。正面の眉から口を含む中央矩形で元画像縮小版と先頭フレームの平均絶対画素差は2.30/255。立体形状の精度指標ではない。ZIP全14件CRC正常。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=portrait-reference-fit-20261226 -->
+
 <!-- dev-journal-entry:start id=v4_face_ema_official_20261226 -->
 ### 16:05 JST — V4完成版 FACE・楕円検出器のEMA比較を1条件だけ予約
 
