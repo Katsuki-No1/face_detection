@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=temporal-top16-r2-inputs-20261226 -->
+### 14:47 JST — 次回のTemporal方式BをV4 r2のFACEと静止画に切替
+
+- ID: `temporal-top16-r2-inputs-20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 指定の完成版には最新の修正済み87 ZIPの20261219_r2を採用。従来と同じViT-Sを維持し、固定一次検出と更新側の両方を同じFACE EMAで初期化する。共通baselineや旧実験は変更しない。
+
+実装:
+
+- configs/training_plans/temporal_top16_20261225.json、configs/model_registry/temporal_top16_v4_r2.json、scripts/temporal_top16_r2.py、scripts/prepare_v4_resume_20261225.pyと専用runnerを更新。教師とFACE成功記録を照合。schemaでカテゴリ2→0を確認後、JSON照合用のキーだけ文字列化。旧設定等9件をattempts/before_top16_r2_20261226に保全。GPU解放後の停止登録を新SHAに更新。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- V4 r2 baseline FACE best_val_map.pt epoch50 EMA 3ebdcb67、train 9493150b 16105枚23774顔。13区間1815frame4394顔と静止画1815枚/epoch、seed42、960、FP32、micro4実効16、3層Top16、追加30、DINOと一次検出固定、時間層・検出器を更新。trainのみ40epoch、val選択なし。
+
+結果:
+
+- not run。paused_gpu_released、自動再開なし。ViT-L Query準備からR129 C比較、Temporalの新4検査と本学習の順を維持。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/diagnostics/v4_resume_20261225/top16_r2/{audit,cpu_joint_checked,schema_check,verification}.json とqueue/{dispatch,status,resume_ready}.json。前の再開用SHAは無効。新SHA 918bb1eb15c22b317919e4e63da17b593eab7896f993e936ad8639e956bb9172。
+
+検証と意図:
+
+- 全train画像SHA・静止画split非重複・72600抽出で全画像4〜5回・両検出器813項目のEMA一致。実データCPU2更新、全層勾配、固定一次検出器不変、動画330静止画300。関連37テスト成功。専用workerでschema照合までCPU実行し成功記録の発行は抑止。345依存と37証跡および20段階、停止状態を照合。GPU検査は未実施。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=temporal-top16-r2-inputs-20261226 -->
+
 <!-- dev-journal-entry:start id=vitl-query-gpu-release-20261226 -->
 ### 14:40 JST — キーポイント準備を停止したままGPUを解放し、epoch 20からの再開準備を確認
 
