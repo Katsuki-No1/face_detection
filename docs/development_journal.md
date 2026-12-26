@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=customer-v3-latest-baseline-policy-20261226 -->
+### 17:01 JST — 顧客版V3の比較相手を報告時点の採用済みbaselineに統一
+
+- ID: `customer-v3-latest-baseline-policy-20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 顧客版V3は履歴登録で固定し、比較相手は毎回local_baseline.yamlのbaseline_pipelineから決定する。昇格前の集計を次回の現行値として扱わない。
+
+実装:
+
+- AGENTS.mdの横顔選定ルールを「顧客版V3と最新baselineの比較・報告」に拡張。各版の正解・閾値、型内対応、V3基準の横顔選定、対応不能数、基本・遮蔽・横顔の母数と参考差を明文化。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run。報告ルールのみ。
+
+結果:
+
+- not run。追加評価・推論・登録変更なし。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- AGENTS.md「顧客版V3と最新baselineの比較・報告」、docs/development_journal.md
+
+検証と意図:
+
+- 両登録のパス、baseline_pipeline、val固定閾値を照合。記録時点は顧客V3 FACE30/Query15と現行V4 r2 FACE50/Query20。AGENTS.mdの他の記載は変更なし。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=customer-v3-latest-baseline-policy-20261226 -->
+
 <!-- dev-journal-entry:start id=portrait-scan-multiview-20261226 -->
 ### 16:52 JST — Qwenの複数視点とHUTUBSを使った3Dポートレート
 
