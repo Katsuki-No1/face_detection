@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=part01-nonconfidence-cues-and-gap-bridge -->
+### 20:35 JST — Part01: conf以外の画面外楕円の診断と同一顔の短い欠落補間
+
+- ID: `part01-nonconfidence-cues-and-gap-bridge`
+- 状態: `completed`
+- 記録元: `User requested non-confidence discrimination and connecting brief detections belonging to the same retained face`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- conf閾値を変更せず全31追跡群の位置・可視楕円面積・形状・出現率・外観を比較。上2例は可視面積100%、誤検出指摘の5:46は10.7%、6:57は29.7%、下2例は全観測中心が画面外。短期10観測以下・全中心画面外・全可視面積<50%は9群31観測を抽出する診断仮説。画面端の本物も該当し得るため削除には未適用。4:28の誤検出は可視面積100%で分離不可。外観の安定性や出現率だけでは4例を分離できない。
+
+実装:
+
+- scripts/ellipse_gap_bridge.pyとpart01用process/render、15テストを追加。既存conservative出力の同一track/同一sceneの欠落だけ最大30frame補間。外観cos>=0.85、正規化中心距離<=0.6、軸サイズ比<=1.5、非円形角度差<=45度、中心画面内・可視面積>=50%、別顔とのIoU<0.3をガード。中心線形・軸長対数線形・180度周期最短角で補間。既知誤検出4:28/5:46/6:57は延長対象外。両端がない単独観測からの外挿なし。補間同士の衝突は両区間保留。動画とJSONへ適用し、既存SQLite/Mosaic/モデル登録は不変。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run; CPU only; saved baseline observations and 384D DINO appearance; all model weights frozen; loss N/A. Geometry hypothesis and bridge guards are engineering/review conditions, not val-calibrated operating thresholds. No new detection or keypoint inference; no optical-flow validation inside gaps.
+
+結果:
+
+- not run. 73欠落区間中28区間を採用し135補間楕円を追加。元13840観測は楕円・点・scoreを含め完全不変、表示計13975楕円。新規削除0。保留は画面外/強いclip32、既知誤検出5、長いgap6、外観1、角度1。補間score=null・source_observation_id=null・両端ID/gap_id明示、補間点なし。主な補間3:14.10–3:15.07、6:14.87–6:15.00、8:52.90–8:53.63。4:54–4:58間は110frame欠落のため保留。基本・遮蔽・横顔GT性能は未ラベル動画のためN/A。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- /home/katsuki/projects/face_detection/overlay/compare_model/part01_baseline_vitl_freeze_c20_v3_20261226/baseline_temporal_gap_bridged (README.md; nonconfidence_features.json/.csv; gap_audit.json; predictions.jsonl; comparison_original_vs_bridged.mp4; baseline_gap_bridged.mp4; plan.json; success.json; completion.json; video_source_verification.json)
+
+検証と意図:
+
+- 15 tests passed (0.16s): max gap inclusive boundary, cuts, known FP exclusions, appearance, no extrapolation/no cross-track linking, borders/size/motion gates, observed and proposed overlap, pi-angle/axis-swap invariance, confidence independence, unchanged original records, explicit synthetic provenance. Full rendering verifies every real observation equals the original and frame PTS alignment. Both videos full decoded:18000 frames/600s/30fps. Source hashes and original video SHA verified. CPU process2.78s, render+validation278.35s. Diagnostics outputs/diagnostics/part01_ellipse_gap_bridge/.
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=part01-nonconfidence-cues-and-gap-bridge -->
+
 <!-- dev-journal-entry:start id=temporal-synthetic-keypoint-cleanup-20261226 -->
 ### 20:31 JST — 時系列顔5点の中断した検証用データを削除
 
