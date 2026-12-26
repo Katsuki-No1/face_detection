@@ -10,6 +10,48 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=mosaic-part01-v3-submitted-postprocess-20261226 -->
+### 19:36 JST — part01の保存済み顧客V3推論に配布版後処理を適用し、Mosaic 7.0.1で顔キーを照合
+
+- ID: `mosaic-part01-v3-submitted-postprocess-20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- part01全18,000フレーム、V3 FACE 30 EMA・Query 15 EMA。検出0.314453125、点0.59716796875。保存済みV3推論の顔矩形、楕円、点、スコアを維持。履歴登録・重み・動画・推論結果のSHAを確認。顧客リポジトリKenshy18/Inference_deployment a0acf986と配布ZIP 2036e48cの関連44ファイルのGit blobが一致。顔IoU 0.8、点誤差0.1、被覆0.97、目標間隔4、9カット、人物IDなし。
+
+実装:
+
+- 凍結済みV3のDINO外観特徴と統合形式用のQuery状態確率を補完し、追跡、整理、キー選択、補間、統合SQLite化。初回のスレッド間テンソル更新をno_gradで、統合後の検査用DB接続をURIモードで修正して再確認。配布版処理、Mosaic、以前の入力・案件は変更せず。Mosaic develop 5f08ea69で別案件として起動し、顔とTarget onlyを選択。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run。全重み固定、損失・学習・閾値選択なし。
+
+結果:
+
+- not run。後処理の品質検査に合格。GTによる精度評価ではない。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- overlay/compare_model/part01_baseline_vitl_freeze_c20_v3_20261226/customer_v3_postprocess_2036e48c/（apply.py、integrate.py、release_comparison.json、plan.json、submitted_v3/success.json、submitted_v3/integrated.json、submitted_v3/part01_V3_postprocessed_2036e48c.sqlite）
+- outputs/mosaic_launch/v3_part01_postprocessed_20261226/（open_processed.py、opened.json、studio.log）。編集案件は起動時点で未保存。
+
+検証と意図:
+
+- 全68,240点の座標・存在スコアが完全一致。13,648顔から重複6、短い弱い観測39を除き13,603マスク、33顔トラック、156区間、3,402キー（顔と点2,965、点のみ437）。非キー10,201。整合性・外部キー検査成功。Mosaicの適用済みと編集用の両キー集合が出力と完全一致、画面表示確認。口元はMosaic側が自動生成。元動画のレート制御ヘッダー読取警告あり。動画書き出しは未実施。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=mosaic-part01-v3-submitted-postprocess-20261226 -->
+
 <!-- dev-journal-entry:start id=uniform-travel-closed-visible-20261226 -->
 ### 19:35 JST — 顔の回転・移動・拡大縮小のUniform版と両方式の閉眼時の可視判定
 
