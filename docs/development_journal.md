@@ -10,6 +10,48 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=baseline-r2-gpu-20261226 -->
+### 18:05 JST — V4 r2 動画推論のGPU最適化6段階とCUDA Graphsの実測
+
+- ID: `baseline-r2-gpu-20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 登録済みbaseline_pipelineを維持し、960×960 FACE・楕円から256×256 Queryへの推論を高速化する。HEADなし。前回4枚版に対する準備時間・処理時間・出力差で判断する。
+
+実装:
+
+- 固定形状のFACE、RoPE・回帰定数、不要な注意重み省略、畳み込み等の統合、非同期転送・検出抽出、頻出顔数のQueryを順に実装。位置埋め込み・アンカーはグラフ記録に必要なため1で準備。出力差と初回コストを受け、コンパイルなしのCUDA Graphsも追加した。いずれも明示指定制。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run。全重み固定。FACE epoch 50 EMA、Query epoch 20 EMA。顔0.38916015625・点0.67578125を維持し、損失計算・再選択なし。
+
+結果:
+
+- not run。GPU推論のみ。RTX 4090、part01先頭1,200枚で動画処理19.06秒→9.43秒、準備込み26.81秒→22.32秒（6段階、キャッシュ再利用）。初回合計73.01秒。コンパイルなしでは12.67秒、合計21.42秒。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/diagnostics/baseline_r2_gpu_20261226/report.md, bench/summary.json, confirm/manifest.json, verification.json, pytest.log
+- scripts/infer_v3_baseline_sqlite.py, scripts/benchmark_baseline_video_cuda.py, src/inference/baseline_video_cuda.py, src/inference/baseline_video_fast.py, tests/test_baseline_video_cuda.py
+
+検証と意図:
+
+- 128枚×3反復で前回比44.45%短縮、逆順44.56%。段階6で1,200枚の点有効判定16/6,045が変化。混合163枚では前回のみ2顔、今回のみ1顔。コンパイルなしは両入力で前回4枚版と推論結果6表が完全一致。正解データ評価なし。CPUテスト45件成功。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=baseline-r2-gpu-20261226 -->
+
 <!-- dev-journal-entry:start id=portrait-uniform180-20261226 -->
 ### 17:53 JST — Uniform版の縦横の目標角速度を各軸180度/秒までに変更
 
