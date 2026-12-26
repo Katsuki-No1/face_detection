@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=face-turn-3d-landmarks-20261226 -->
+### 15:08 JST — 顔回転動画の5点投影座標と可視性の記録・動画への描画
+
+- ID: `face-turn-3d-landmarks-20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 左右往復と360度回転の元動画に対し、同じ3D点を各時刻で追跡。画面上の位置とモデル表面による遮蔽を分け、隠れた点の座標も保持した。
+
+実装:
+
+- outputs/face_turn_20261226/work/landmark_projection.py で正面の瞳中心2点と口角2点を手動指定してメッシュに投影し、鼻先は最前頂点とした。元のカメラと回転を使用。連続座標で遮蔽を判定し、overlay_points.py で全点版と可視点限定版を作成。点IDは追跡用で左右の意味なし。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run。学習、モデル推論なし。
+
+結果:
+
+- not run
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/face_turn_20261226/face_landmarks.zip に face_turn と face_360 の各 _points.csv、_points.mp4、_visible.mp4、landmark_anchors.json、front_points.jpg、points_readme.txt を収録。
+
+検証と意図:
+
+- work/check_points.py で4本を全フレーム復号。各1080×1080、60fps、600フレーム。CSV全6000点の再投影差は0.0001px未満（計算整合性）。全点版で各3000点、可視限定版で往復2117点・一周1212点の位置に描画色を確認。代表画像を目視し、ZIPの9件のCRCを確認。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=face-turn-3d-landmarks-20261226 -->
+
 <!-- dev-journal-entry:start id=baseline-refresh-r2-promotion -->
 ### 15:05 JST — V4 r2 baseline adoption and obsolete checkpoint cleanup
 
