@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=part01-temporal-specific-postprocess-e -->
+### 18:42 JST — C20専用の既存E後処理をpart01比較へ適用
+
+- ID: `part01-temporal-specific-postprocess-e`
+- 状態: `in_progress`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- ユーザー指定の実装済みTemporal用後処理を過去のC20推論成果物から特定。E_iou090_temporal_keypoints: 顔IoU>0.9、全体coverage97%、目標キー数なし、点誤差によるキー選択なし、型内の点時間対応後に補間。新しいAttention構造の提案とは別。
+
+実装:
+
+- 過去のE処理済みSQLiteのSHAと今回C20の全18000frame/14629顔の楕円・スコアの完全一致を確認。同じ入力に対する既存の適用結果を実Mosaic readerで再生し、専用出力先にframe別の楕円・補間点を書き出した。モデル再推論・GPU使用・元データ変更なし。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run. C20 epoch20 alpha0.10。補助点は旧V4 Query。表示presence .69775390625、validと併用。
+
+結果:
+
+- 顔キー2591、出力顔観測14594。元C20予測とのIoU>0.9は14158/14594=97.01247%。提出版と出力観測IDは全frame一致。動画描画中。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- overlay/compare_model/part01_baseline_vitl_freeze_c20_v3_20261226/temporal_postprocess_E_iou090
+
+検証と意図:
+
+- E SQLite契約・整合性・参照検査、Mosaic補間の全点有限値、カット/欠落をまたがない208区間、単位座標倍率を確認。GT精度ではなく元予測との整合率。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=part01-temporal-specific-postprocess-e -->
+
 <!-- dev-journal-entry:start id=natural-portrait-scenes-20261226 -->
 ### 18:28 JST — Naturalの頭部を余白なしで切り抜き、6背景で合成と5点描画を確認
 
