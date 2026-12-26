@@ -52,20 +52,20 @@
 <!-- dev-journal-entry:end id=natural-eyewear-closed-20261226 -->
 
 <!-- dev-journal-entry:start id=part01-baseline-temporal-postprocess-e -->
-### 18:57 JST — ViT-S baselineへ既存Temporal E後処理を適用
+### 19:11 JST — ViT-S baselineへ既存Temporal E後処理を適用
 
 - ID: `part01-baseline-temporal-postprocess-e`
-- 状態: `in_progress`
+- 状態: `completed`
 - 記録元: `Codex`
 - Git: `409180b5711d` (`dirty`)
 
 #### 1. 設計意図・判断根拠
 
-- ユーザー指定でC20専用E処理をViT-S baselineに適用し提出版と比較。既存ablation_dpとalign_segmentをそのまま使用、IoU>0.9、全体充足率97%、目標キー数/点による選択なし。元C20と同じlambda候補を含む既存探索設定を維持。
+- ユーザー指定でC20専用E処理をViT-S baselineに適用し提出版と比較。既存ablation_dpとalign_segmentをそのまま使用、IoU>0.9、全体充足率97%、目標キー数/点によるキー選択なし。元C20と同じlambda候補を含む既存探索設定を維持。
 
 実装:
 
-- 保存済みbaseline readerの顔・点・外観特徴をCPUで処理。baseline登録と入力SHAを確認し、追跡対応とcleanup結果が提出版と完全一致。新規出力先のみ書込み。モデル/学習/配布ソース変更なし。
+- 保存済みbaseline readerの顔・点・外観特徴をCPUで処理。baseline登録と入力SHAを確認、追跡対応/cleanup結果は提出版と完全一致。顔ローカル型内点対応と実Mosaic補間を適用。新規出力先のみ書込み、モデル/学習/配布ソース/元推論は不変。
 
 #### 2. 学習条件・学習結果
 
@@ -75,17 +75,21 @@
 
 結果:
 
-- 追跡/cleanup完了、13843->13826顔観測（重複3、短時間の孤立観測14を除去）。1観測frameだけの顔3群のうち2群を除去、1群は近傍supportにより保持。現在CPUキーフレーム選択中。
+- 完了。13843->13826顔観測（重複3、短時間孤立観測14除去）。顔キー3458->1781（1677個/48.496%減）。共通IoU>0.9は提出版13784/13826=99.6962%、E13413/13826=97.0129%。平均IoU .97588/.96407、最小IoU .85672/.79669。基準は元予測でありGT精度や人手工数削減率ではない。
+- 1frameの顔群3件中2件除去。frame8554(score .39526)、15931(.39111)を除去、11231(.46826)は近傍supportにより保持。誤検出であるかはGT未確認。時間対応の番号交換は目2007観測/口角2954観測。
 
 #### 3. 出力・検証・可視化
 
 出力:
 
-- overlay/compare_model/part01_baseline_vitl_freeze_c20_v3_20261226/baseline_temporal_postprocess_E_iou090
+- overlay/compare_model/part01_baseline_vitl_freeze_c20_v3_20261226/baseline_temporal_postprocess_E_iou090/comparison_submitted_vs_temporal.mp4（左:提出版、右:E、楕円のみ）、baseline_temporal_postprocessed.mp4（Eの楕円とbaseline Query点）
+- overlay/compare_model/part01_baseline_vitl_freeze_c20_v3_20261226/baseline_temporal_postprocess_E_iou090/README.md, plan.json, report.json, comparison_metrics.json, transient_audit.json, success.json, completion.json, storage_reference_verification.json, masks.sqlite, predictions.jsonl
 
 検証と意図:
 
-- 単発除去は観測frame数<=5、最大score<.5、同scene前後30frame/顔サイズ正規化中心距離<=1内に別顔score>=.6がない場合。高信頼度の1frame検出も一律削除する処理ではない。元ソースに変更せず判定結果を記録した。
+- 単発除去は観測frame数<=5、最大score<.5、同scene前後30frame/顔サイズ正規化中心距離<=1内に別顔score>=.6がない場合。高スコアの1frameや近傍supportのあるものを一律削除しない。
+- 動画側の中間DP成功記録の誤認は最終stage待機に修正。native masks単体の元検出参照不足で停止したため、attempt1へ旧出力/ソースを保全し、元入力7テーブルを新出力へ正確に組込み。URI読取設定も修正。全既存テーブル不変、全外部参照/整合性成功。キー探索の再実行や品質条件緩和なし。
+- 顔のframe/観測IDと独立目元キーは提出版と完全一致。補間の全楕円/5点有限値、カット/欠落境界、入出力/使用ソースSHAを確認。2動画とも600秒/18000frame/30fps/H.264/yuv420pで全フレームデコード成功。描画と検証228.59秒。基本/遮蔽/横顔GT精度は正解注釈がないためN/A。
 
 #### 4. 結果に対するユーザーの考え・認識
 
