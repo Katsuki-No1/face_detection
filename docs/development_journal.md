@@ -53,40 +53,49 @@
 <!-- dev-journal-entry:end id=baseline-r2-10min-post-20261226 -->
 
 <!-- dev-journal-entry:start id=schedule-temporal-keypoints-motion-c-20261226 -->
-### 20:55 JST — 人工顔5点Motion Cを既存25工程の後続として専用キューに登録
+### 21:00 JST — 人工顔を使った5点の時系列学習の目的・手法と、Motion CをViT-L Queryより先に実施する計画
 
 - ID: `schedule-temporal-keypoints-motion-c-20261226`
 - 状態: `completed`
-- 記録元: `学習スケジュールへの追加依頼`
+- 記録元: `Motion Cの学習予定への追加、ViT-Lとの順序変更、目的と手法の記録依頼`
 - Git: `409180b5711d` (`dirty`)
 
 #### 1. 設計意図・判断根拠
 
-- 一時停止中のv4_resume_20261225のdispatchが標準キューのSHAを固定している。再開時の照合を保つため、既存の後続予約方式で専用キューに1件登録。R129 C、全時空間Top16、FACE EMA、ViT-L Queryの25工程の成功とworker終了後に標準キューへ手動で反映する。停止中キューの再開・監視・学習起動なし。
+- **目的**　両目・鼻先・両口角の5点について、顔の高速回転、横顔、他人や物体との重なりがあっても位置を安定させる。特に、静止時の点の揺れ、素早い動きへの追従遅れ、遮蔽解除後の復帰の遅れ、他人の点への取り違えを減らせるか調べる。
+- **仮説**　顔cropで画面内の平行移動や拡大縮小はある程度そろう。一方、首振りや表情に伴う目鼻の移動、検出楕円のぶれは残る。隣接時刻のどこを読むかを学習するMotion Cなら、同じ位置だけを読む方式よりも、動いた目や口角の手掛かりを集めやすいと考えた。全画面の顔候補を追加する処理はこの段階では使わない。
+- **人工顔を使う理由**　3D顔上の同じ点を投影し続けると、正しい移動量と遮蔽状態をコマごとに取得できる。これを使い、振り向きや急停止を含む本来の動きと検出誤差による揺れを分けて学習する。実写への効果は実動画で検証する。
 
 実装:
 
-- configs/training_queues/temporal_keypoints_motion_c_20261226.json、configs/training_plans/temporal_keypoints_motion_c_20261226.yaml、scripts/register_temporal_keypoints_motion_c.py。ステータスscheduled_deferred。登録は専用キュー内で有効、標準キューへの反映は保留。データ未生成・学習runner未接続でrunnable=false。先行完了後の反映は .venv/bin/python -B scripts/register_temporal_keypoints_motion_c.py publish。自動起動なし。
+- **推論経路**　全画面FACE・楕円 → 256×256の顔crop → 固定DINOv3 → Motion Cの補正を加算 → Query Refinement → 5点座標・存在確率・可視確率。HEAD段なし。点側の384×16×16特徴を2群に分け、過去7枚・現在・未来8枚の範囲で参照位置を補正し、8ヘッドの時間Attentionで集約する。相対時刻とcropの中心・軸の差も入力する。過去だけの参照も可能。
+- **初期化と学習範囲**　V4 r2 FACE epoch 50 EMAと点側DINOを固定し、点epoch 20 EMAのhead、Motion C、時刻・位置の射影を学習する。顔側Motion Cは40 epochの学習完了を確認済み。顔側224chと点側384chの違いから構造を再利用し、追加した補正の出力はゼロ初期化する。時系列を無効化すると既存の単画像経路を通る。
+- **対応と欠損**　学習時は各時刻で目2・鼻1・口角2を型内1対1対応し、人物IDと正解点の軌跡IDでつなぐ。Query番号には左右の意味を持たせない。推論時に正解IDは与えない。追跡IDがない場合は隣接フレームで互いに候補が一意の顔だけをつなぐ。検出欠落、別動画、カット、曖昧な対応で履歴を切る。閉眼だけなら可視。遮蔽中も選択された点は位置教師に使い、全点解除時は存在のみを学習する。
 
 #### 2. 学習条件・学習結果
 
 条件:
 
-- 先行完了後、人工顔100本×10秒のデータ準備・監査、独立4検査、microbatch 4/8/16実測、本学習、val閾値固定、test。V4 r2 FACE50と点DINO固定、点EMA20初期化。Motion C＋点head、元動画分割、人工教師trainのみ、型内1対1、速度1・加速度0.5。実効64フレーム・seed42を初期案とし最大40epoch、val条件付き型別F1@NME0.10。
+- **データ計画**　[合成動画の条件](temporal_synthetic_keypoint_plan_20261226.md)に沿い、10秒×100本を予定。1〜5人の顔の回転・移動・倍率・表情を変え、人物間や物体による遮蔽、測光変化、ぼけを加える。点を焼き込まない映像を使い、正解cropと固定FACEの検出cropを窓単位で選ぶ。検出漏れを正解cropで埋めない。元動画単位で分割し、人工教師はtrain限定。
+- **損失**　既存の型内対応損失＋速度誤差＋0.5×加速度誤差。予測と正解の座標差を各cropの逆変換で元画像の画素単位に戻し、同一の正解点の2コマ・3コマの差分を平均顔サイズで正規化する。Smooth L1のβは0.04。例えば正解も予測も20px移動すれば、移動量の誤差はゼロになる。未選択区間をまたいで差分を計算しない。
+- **学習・評価計画**　seed 42、実効64対象フレームを初期案とし、microbatch 4・8・16を実更新と検証で測る。最大40 epoch、最小10、patience 5、min_delta 0.0001。実検出cropで毎epoch、valの対応済み顔かつ有効正解点を対象に型別F1@NME 0.10を最大化する。目・鼻・口角の重み2対1対2、点閾値0.70、正規化は正解Head長辺の1.2倍。test前に条件を固定する。単画像対照と同じcropで遮蔽点NME、軌跡の揺れ、復帰遅延も比較し、顔検出漏れを含む全段性能と分ける。
 
 結果:
 
-- not run。データ生成・事前検査・本学習・評価なし。
+- **not run**。今回完了したのは計画登録と順序変更。5点用Motion Cの本学習・GPU検査・精度評価は未実施。先のCPU接続検査では、点なし人工顔3コマで初期出力が既存モデルと一致し、時間補正層への勾配とDINO固定を確認した。精度向上は未確認。
 
 #### 3. 出力・検証・可視化
 
 出力:
 
-- outputs/diagnostics/temporal_keypoints_motion_c_20261226/queue/registration.json は専用キュー登録記録のみ。先行dispatch 0d5790d567e7b4620715673dd9f6ddb0772601e0cd4cca1feb7a7eb0ca9949c1、標準キュー496ddf90fbe8ef717262a4928c91a4e92a0d7c64230300a0c7074cd44d05b217を保全。
+- **実施順**　R129 C → 全時空間Top16 → FACE EMA → **5点Motion C** → ViT-L Query。初回登録時のViT-L後という指定を更新した。第20〜28工程はデータ準備、schema、gpu_step、overfit、small_scale、バッチ事前検査、本学習、val、test。ViT-Lの準備から本学習までは第29〜34工程。
+- [学習計画](../configs/training_plans/temporal_keypoints_motion_c_20261226.yaml)、[専用キュー](../configs/training_queues/temporal_keypoints_motion_c_20261226.json)、[モデル仕様](../temporal_keypoints/README.md)。scripts/register_temporal_keypoints_motion_c.py、scripts/queue_motion_c_before_vitl_20261226.py、outputs/diagnostics/temporal_keypoints_motion_c_20261226/queue/registration.json。
+- outputs/diagnostics/v4_resume_20261225/queue/ のdispatch・status・resume_readyを更新。旧版は同実験のattempts/before_motion_c_first_20261226/に保存。新dispatch SHA256は80befd03d552d1cb9364efe166ac8c5d086e9ba299d54a5f849dc964dc443a5e。共通キューと旧実行スクリプトは変更なし。
 
 検証と意図:
 
-- registerとcheck成功。標準キューへの追加をメモリ上で確認し、39計画の末尾へ1件追加・既存1275ジョブ不変・重複拒否・一時停止中の反映拒否を検証。実際の標準キューと先行dispatchはSHA不変。
+- 元の356件の依存と引継ぎ37件をSHA照合し、変更後の369件も再検証した。初回登録検査でパス変数の未定義を検出し、元の登録に戻してから修正・再検証した。模擬処理で第19工程後のGPU解放・停止、第1・11・19工程失敗時の後続停止、ViT-L先行の拒否を確認した。
+- 現在はpaused_gpu_released。自動再開なし。明示再開した場合も先行19工程までで停止する。合成データ準備・5点用学習runner・順序を保つ実動画検証の接続と、後半の再認証が済むまでMotion CとViT-Lを起動しない。
 
 #### 4. 結果に対するユーザーの考え・認識
 
