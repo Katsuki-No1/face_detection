@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=validation-only-weight-cleanup-20261226 -->
+### 20:43 JST — 使用予定のない事前検証・診断用の重みを整理
+
+- ID: `validation-only-weight-cleanup-20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 評価済みで再開・推論・後続検証の依存に含まれない試行を対象とした。ViT-L全層更新、凍結版の再開用best、現行・旧baseline本体、事前学習済み重み、Temporal、再利用するR129、特徴キャッシュは保持。
+
+実装:
+
+- V4 r2と直前V4の事前検証、位置品質3条件、旧HEAD、R129の小規模比較・技術確認、旧V3検証、診断用スナップショット、採用しなかった画像補正試行などの重みだけを個別削除。登録やキューの変更なし。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run。既存の評価記録と設定、保護対象および待機キューの依存を照合。
+
+結果:
+
+- not run。80ファイル、割当8,645,672,960 bytes（8.05 GiB）を解放。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/diagnostics/storage_audit_20261226_validation_only/preflight.json、deleted.jsonl、result.json に対象ごとのSHA・評価記録・容量・削除確認を保存。
+
+検証と意図:
+
+- 全80件の不在、対象外の887ファイルの実体情報、評価・登録・キュー記録など122件のSHA不変を確認。WSL停止・圧縮なし。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=validation-only-weight-cleanup-20261226 -->
+
 <!-- dev-journal-entry:start id=v4-triplet-vitl-freeze-checkpoint-cleanup-20261226 -->
 ### 20:37 JST — V4 r2 ViT-L固定版の検証重みと本学習lastを整理し、再開用bestを保全
 
