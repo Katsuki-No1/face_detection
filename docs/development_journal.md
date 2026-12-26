@@ -10,6 +10,48 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=baseline-refresh-r2-comparison -->
+### 14:37 JST — 現行V4と補充V4 baselineの同一val/test比較・条件付き置換
+
+- ID: `baseline-refresh-r2-comparison`
+- 状態: `in_progress`
+- 記録元: `ユーザー：同一test比較、valで閾値選択、悪化がなければ置換、旧baseline重み削除を許可`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 現行FACE50/Query26と20261219_r2 baseline FACE50/Query20を、同じval1992枚/test2060枚で比較。HEADなし全画面顔楕円→顔crop Query、型内1対1。両モデルそれぞれvalで顔F1→通し点F1を最大化しtest固定。主要全体指標および定義済み遮蔽・横顔sliceの悪化があれば自動置換しない。
+
+実装:
+
+- 新規の独立diagnostics内でCPU/FP32評価のみ。既存の一時停止キューがGPUleaseとregistry SHAを保持しているためGPU・旧キューは触れず、2threads×各4shardで顔推論を実行。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run（学習は起動・再開しない）
+
+結果:
+
+- not run（学習結果なし）
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/diagnostics/baseline_refresh_r2_comparison/plan.json
+- outputs/diagnostics/baseline_refresh_r2_comparison/dependencies_before.json
+
+検証と意図:
+
+- 重みSHA、学習成功記録、val/test注釈と全4052画像のSHA、CPU4画像推論を確認。全件比較は実行中。登録変更・重み削除は未実施。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=baseline-refresh-r2-comparison -->
+
 <!-- dev-journal-entry:start id=vitl-best20-query-20261226 -->
 ### 14:28 JST — ViT-Lのepoch 20を採用し、キーポイントの検出crop準備中にユーザー指定で一時停止
 
