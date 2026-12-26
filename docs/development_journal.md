@@ -8,6 +8,49 @@
 
 <!-- development-journal-entries -->
 
+## 2026-12-26
+
+<!-- dev-journal-entry:start id=mosaic-develop-pull-5f08ea692 -->
+### 14:25 JST — Mosaicの公式developを7.0.1へ更新
+
+- ID: `mosaic-develop-pull-5f08ea692`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 前回の移植元と同じnorship/mosaicのdevelopを取得。既存3作業先の未コミット変更を保つため、mosaic2のローカルdevelopを別の作業フォルダに展開した。
+
+実装:
+
+- git -C overlay_reviewer/mosaic2 worktree add ../mosaic-develop develop を実行し、そこで git pull --ff-only --no-stat --no-recurse-submodules origin develop を実行。fba1a147から5f08ea692ffaf7acc82c0b2cc2b343d7699e790eへfast-forward。独自機能の移植とビルドは未実施。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run
+
+結果:
+
+- not run
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- overlay_reviewer/mosaic-develop/（公式develop、pyproject.tomlの版は7.0.1）
+
+検証と意図:
+
+- git ls-remoteのdevelopとHEADが一致し、追跡先との差分も作業ツリーの変更もなし。既存mosaic 26件、mosaic2 107件、mosaic_catchup_20261125/review 112件についてHEAD・index・変更一覧・変更ファイル内容の照合用SHA256が前後で一致。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=mosaic-develop-pull-5f08ea692 -->
+
 ## 2026-12-25
 
 <!-- dev-journal-entry:start id=v4-frozen-pose-design-20261225 -->
