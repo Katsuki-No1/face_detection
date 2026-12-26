@@ -10,6 +10,50 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=baseline-refresh-r2-promotion -->
+### 15:05 JST — V4 r2 baseline adoption and obsolete checkpoint cleanup
+
+- ID: `baseline-refresh-r2-promotion`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- Explicit adoption requested after mixed-result comparison. Preserve the prior strict non-deterioration failure decision; do not reselect on test.
+
+実装:
+
+- Promoted local_baseline.yaml to v4_triplet FACE epoch 50 EMA and Query epoch 20 EMA. Archived the prior registry and updated current-baseline instructions and tests.
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run. Existing corrected r2 split; missing train 306 and val 30 frames remain pending. HEAD-free FACE/ellipse -> crop Query.
+
+結果:
+
+- Val-locked face threshold 0.38916015625 and point threshold 0.67578125. Comparison report retains improvements and profile/precision regressions.
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/diagnostics/baseline_refresh_r2_promotion/report.md; promotion.json; smoke.json; deletion.json; verification.json
+- configs/model_registry/history/local_baseline_before_v4_r2_promotion_20261226.yaml
+
+検証と意図:
+
+- 28 targeted tests passed; strict registry asset authentication passed; real-image CUDA cascade smoke produced one face and five finite points.
+- Deleted old V4 FACE last/best_loss and Query last: 3 files, 1509765120 allocated bytes. Kept old FACE best for Temporal/R and old Query best for saved R129 paired gates. New/retained best hashes unchanged.
+- No training started/stopped/resumed. Existing authenticated queues unchanged; old registry-pinned jobs need explicit historical binding and reauthentication before any future resume. Distribution/TensorRT/global reference unchanged.
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=baseline-refresh-r2-promotion -->
+
 <!-- dev-journal-entry:start id=face-turn-3d-20261226 -->
 ### 15:04 JST — 成人男性の3D頭部を左右に振る動画と一周する動画の作成
 
