@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=mosaic-v4-part01-open-20261226 -->
+### 16:15 JST — Mosaic Studio 7.0.1で直近のV4 baselineの10分動画を開く
+
+- ID: `mosaic-v4-part01-open-20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 旧版の1時間モンタージュと比較し、新しいV4 r2を優先。既存の編集済みプロジェクトを変更せず、保存済みの全フレーム検出を開く。
+
+実装:
+
+- overlay_reviewer/mosaic-develop 5f08ea692 で tools.build.native を実行し、WSLgで公式版を起動。outputs/mosaic_launch/v4_part01_20261226/ の下に依存部品、JSONL、再起動用open_v4.pyを分離。動画と元予測のSHA256を確認し、楕円と閾値以上の点をフレーム単位で変換。追跡と補間は未追加。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- 既存のV4 r2 FACE epoch50 EMAとQuery epoch20 EMA。顔閾値0.38916015625、点閾値0.67578125。新規推論なし。
+
+結果:
+
+- not run
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- overlay/compare_model/part01.mp4、overlay/compare_model/part01_baseline_vitl_freeze_c20_v3_20261226/baseline/predictions.jsonl。outputs/mosaic_launch/v4_part01_20261226/ のconversion.json、part01_V4_baseline.jsonl、opened.json、studio.log。新規編集画面の初回保存は未実施。
+
+検証と意図:
+
+- 1280x720 30fps 600秒の18000フレーム。Mosaic 7.0.1の表示とプレビュー初期化、作業用DBの顔13843件、点58251件、先頭と末尾のマスクを確認。FFmpegの元ビットレート制御ヘッダー取得に警告。書き出し未実施。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=mosaic-v4-part01-open-20261226 -->
+
 <!-- dev-journal-entry:start id=baseline-r2-inference-speed-research-20261226 -->
 ### 16:12 JST — V4 r2 動画推論の追加高速化候補と先行研究の比較
 
