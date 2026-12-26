@@ -53,40 +53,43 @@
 <!-- dev-journal-entry:end id=baseline-r2-inference-explained-20261226 -->
 
 <!-- dev-journal-entry:start id=part01-temporal-specific-postprocess-e -->
-### 18:42 JST — C20専用の既存E後処理をpart01比較へ適用
+### 18:47 JST — C20専用の既存E後処理をpart01比較へ適用
 
 - ID: `part01-temporal-specific-postprocess-e`
-- 状態: `in_progress`
+- 状態: `completed`
 - 記録元: `Codex`
 - Git: `409180b5711d` (`dirty`)
 
 #### 1. 設計意図・判断根拠
 
-- ユーザー指定の実装済みTemporal用後処理を過去のC20推論成果物から特定。E_iou090_temporal_keypoints: 顔IoU>0.9、全体coverage97%、目標キー数なし、点誤差によるキー選択なし、型内の点時間対応後に補間。新しいAttention構造の提案とは別。
+- ユーザー指定の実装済みTemporal用後処理を過去C20推論のkeyframe_ablation_cpu/E_iou090_temporal_keypointsから特定。顔IoU>0.9、全体coverage97%、目標キー数なし、点誤差によるキー選択なし、型内の点時間対応後に補間。新しいAttention構造の提案とは別。
 
 実装:
 
-- 過去のE処理済みSQLiteのSHAと今回C20の全18000frame/14629顔の楕円・スコアの完全一致を確認。同じ入力に対する既存の適用結果を実Mosaic readerで再生し、専用出力先にframe別の楕円・補間点を書き出した。モデル再推論・GPU使用・元データ変更なし。
+- 過去のE処理済みSQLite SHAと今回C20の全18000frame/14629顔の楕円・スコアの完全一致を確認。同じ入力に対する既存の適用結果を、当時の実Mosaic FaceMotionTimelineで再生し、専用出力先にframe別の楕円・補間点と動画を生成。Eを再最適化せず認証済みキーを再利用。元SQLite・モデル・設定・既存動画は不変。
 
 #### 2. 学習条件・学習結果
 
 条件:
 
-- not run. C20 epoch20 alpha0.10。補助点は旧V4 Query。表示presence .69775390625、validと併用。
+- not run. C20 epoch20 alpha0.10、顔閾値0.33。補助点は旧V4 Query。表示presence .69775390625、元観測validと併用。カット/欠落で点対応をリセット、参照寿命30frame。解剖学的な左右は付与しない。モデル再推論/GPU使用なし。
 
 結果:
 
-- 顔キー2591、出力顔観測14594。元C20予測とのIoU>0.9は14158/14594=97.01247%。提出版と出力観測IDは全frame一致。動画描画中。
+- 完了。出力顔観測は両後処理とも14594、同一観測ID/frame。顔キーは提出版3649からE2591へ1058個（28.994%）削減。同じ元C20予測に対するIoU>0.9は提出版14318/14594（98.1088%）、E14158/14594（97.0125%）。平均IoU .96905/.96586、最小IoU .83381/.79252。GT精度や工数削減率を示す値ではない。
 
 #### 3. 出力・検証・可視化
 
 出力:
 
-- overlay/compare_model/part01_baseline_vitl_freeze_c20_v3_20261226/temporal_postprocess_E_iou090
+- overlay/compare_model/part01_baseline_vitl_freeze_c20_v3_20261226/temporal_postprocess_E_iou090/comparison_submitted_vs_temporal.mp4（左:提出版、右:Temporal E、顔楕円のみ）
+- overlay/compare_model/part01_baseline_vitl_freeze_c20_v3_20261226/temporal_postprocess_E_iou090/temporal_postprocessed.mp4（Eの楕円＋時間対応後の旧V4補助点）
+- overlay/compare_model/part01_baseline_vitl_freeze_c20_v3_20261226/temporal_postprocess_E_iou090/report.md, materialization.json, comparison_metrics.json, predictions.jsonl, completion.json
 
 検証と意図:
 
-- E SQLite契約・整合性・参照検査、Mosaic補間の全点有限値、カット/欠落をまたがない208区間、単位座標倍率を確認。GT精度ではなく元予測との整合率。
+- E SQLite契約/整合性/外部参照、208区間のカット・欠落境界、単位座標倍率、全14594観測の有限な楕円と5点、今回rawとの完全一致を確認。使用Mosaicコードと元SQLiteのSHAは描画後も不変。
+- 2動画ともH.264/yuv420p,30fps,600秒,18000frame、全フレームデコード成功。比較2560x768、単独1280x768。描画＋検証241.65秒。基本・遮蔽・横顔のGT精度は正解注釈がないためN/A。
 
 #### 4. 結果に対するユーザーの考え・認識
 
