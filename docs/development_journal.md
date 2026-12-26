@@ -10,6 +10,48 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=baseline-r2-inference-speed-research-20261226 -->
+### 16:12 JST — V4 r2 動画推論の追加高速化候補と先行研究の比較
+
+- ID: `baseline-r2-inference-speed-research-20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 実装順と論文の実測を分け、960入力と既存の重みを保つ改善を優先。前処理の単独計測から総合速度を断定しない。
+
+実装:
+
+- GTR、DEIMv2、RT-DETR、Eventful Transformersの原論文と現行コードを照合。既存動画の顔数分布とCPU部品を確認。推論コード・登録・モデルは変更なし。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run。GPU推論、実モデル推論、予約なし。CPU FP32、seed 42、合成入力と保存済みpart01の18,000行のみ。
+
+結果:
+
+- not run。4枚単位ではQuery 3,458回中3,309回が4顔。RoPEの同じ形状での12回と回帰係数の反復値は一致。未使用の注意重みを外す模擬計算で最大差1.2e-7。総合速度や実モデル精度は未計測。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- reports/20261226-baseline-inference-speed.html
+- outputs/diagnostics/baseline_r2_speed_research_20261226/probe.py, checks.json, extraction.json, layout.json
+
+検証と意図:
+
+- 論文表は付属抽出器の自動検出0件のため、原PDFの領域を300dpiで直接抽出。5表の表示、390・1440pxでの全幅、リンク先と目次を確認。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=baseline-r2-inference-speed-research-20261226 -->
+
 <!-- dev-journal-entry:start id=portrait-reference-fit-20261226 -->
 ### 16:07 JST — 正面生成画像に合わせた3D頭部形状と比較ビューアー・5点動画
 
