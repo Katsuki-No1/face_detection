@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=portrait-pitch-20261226 -->
+### 17:12 JST — 3Dポートレートの縦360度回転と肩を固定した上下動
+
+- ID: `portrait-pitch-20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 既存の portrait_scan の横回転と5点の対応を維持し、縦回転の制限を外して任意の角度から確認できるようにする。胸像全体の回転と、肩を固定した首の上下動を個別に操作できるようにする。
+
+実装:
+
+- portrait_pitch に原版とは別のモデルを作成。頭頂の毛流れ、結んだ髪と底面を補正。縦・横の独立操作、縦横の自動回転、上34度・下26度の往復、5点の表示を単体HTMLに実装。動画用CSVは三角形の奥行きで可視判定し、全遮蔽中は5点を解除。重なる目と口角の印は輪の半径を変えて区別。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run
+
+結果:
+
+- not run
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/face_turn_20261226/portrait_pitch/ の portrait.html、portrait.glb、face_pitch と face_pitch_360 の各MP4・点付きMP4・CSV・プレビュー、landmark_anchors.json、README.txt を portrait_pitch.zip に収録。再生成用スクリプトと検査記録は同階層の work/ に保存。
+
+検証と意図:
+
+- work/final-verification.log で各600フレーム、1080角、60 fps、各10秒を確認。表示対象4610点の欠落0。縦一周の171～448フレームは全解除、449で復帰。work/audit.py でGLBと12方向の描画を確認。work/exercise.log にNodeでの操作イベント模擬試験と投影6000点の照合を記録。座標差は最大0.001 px未満、可視判定の不一致0。実ブラウザーでの操作は未確認。ZIP内12ファイルとwork/manifest.sha256を照合し一致。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=portrait-pitch-20261226 -->
+
 <!-- dev-journal-entry:start id=customer-v3-latest-baseline-policy-20261226 -->
 ### 17:01 JST — 顧客版V3の比較相手を報告時点の採用済みbaselineに統一
 
