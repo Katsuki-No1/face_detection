@@ -10,6 +10,48 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=baseline-r2-inference-explained-20261226 -->
+### 18:44 JST — V4 r2 動画推論で時間が縮んだ仕組みと測定結果の解説
+
+- ID: `baseline-r2-inference-explained-20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 推論の最適化を初めて読む人が、処理の順序、各変更の仕組み、実測で確認できた効果を分けてたどれるようにする。既存の6段階の測定順に沿って差を算出し、複数の変更を一度に測った箇所は個別の効果と区別した。
+
+実装:
+
+- 処理図、6段階の実測表、コンパイルとCUDA Graphsの仕組み、準備時間、判定差の具体例をHTMLにまとめた。保存済みSQLiteの隣接段階を照合し、フレーム336の点スコアを確認した。推論コード・登録・モデルには変更なし。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run。前回のRTX 4090測定結果、冒頭128枚・1,200枚と混合163枚の保存済み結果だけを利用し、再推論は行っていない。
+
+結果:
+
+- not run。冒頭128枚で従来4枚版から短縮した979.87ミリ秒のうち、段階1と6の直前との差の合計は817.90ミリ秒（83.47%）。個々の技術の因果効果を分離した値ではない。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- reports/20261226-baseline-inference-explained.html
+- outputs/diagnostics/baseline_r2_gpu_20261226/stage_explanation.py, stage_explanation.json, explanation_checks.json
+
+検証と意図:
+
+- 混合163枚で顔数が変わったのは段階1の3フレーム。段階4と5は冒頭128枚と混合163枚で結果6表が一致。HTMLの構造と目次、ローカルリンク19件、表示時間と短縮率を静的に照合した。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=baseline-r2-inference-explained-20261226 -->
+
 <!-- dev-journal-entry:start id=part01-temporal-specific-postprocess-e -->
 ### 18:42 JST — C20専用の既存E後処理をpart01比較へ適用
 
