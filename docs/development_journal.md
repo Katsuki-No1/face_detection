@@ -10,6 +10,48 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=baseline-r2-10min-post-20261226 -->
+### 21:00 JST — 10分動画で現行V4 r2の最適化前後の推論とマスク後処理を実測
+
+- ID: `baseline-r2-10min-post-20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 同じpart01.mp4の600秒、1280×720、30fps、全18,000枚で既定1枚版、コンパイルなしの4枚版、全6段階の4枚版を比較。準備・動画デコードから生SQLiteまで・カット再検出から編集用SQLite保存までを分離。
+
+実装:
+
+- 既存推論CLIを各条件別のプロセスで実行。配布版2036e48cを共通使用。旧カット検出入口がないため既存のpart01と同じFFmpeg 160×90 scene>0.32で毎回再検出し9境界を照合。読取用一時コピーのモデル識別名を合わせ出力はV4に復元。推論実装、登録、重み、配布物は変更なし。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run。RTX 4090、HEADなし、V4 r2 FACE epoch50 EMA→Query epoch20 EMA、重み固定、損失なし、顔0.38916015625・点0.67578125。全6段階はコンパイルキャッシュを再利用。
+
+結果:
+
+- not run。推論・後処理・準備込み合計は既定974.61・245.19・1274.04秒、コンパイルなし182.79・282.03・519.35秒、全6段階127.34・255.93・443.47秒。全6段階で推論86.9%短縮、推論＋後処理68.6%短縮、準備込み65.2%短縮。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/diagnostics/baseline_r2_10min_20261226/report.html, summary.json, queue/completion.json, measure_inference.py, measure_post.py, run_isolated.py, post_with_short_temp.py, aggregate.py
+- outputs/diagnostics/baseline_r2_10min_20261226/{reference_clean,stage6,graphs}/ のinference.json、post_timing.json、post_success.json、raw.sqlite、postprocessed.sqlite
+
+検証と意図:
+
+- 別作業とGPU競合した初回referenceは除外。採用した各1回の推論ではGPU監視記録に他のPIDなし。後処理で一時パス長の制限を解消し、成功分を集計。全6段階の後処理終盤とコンパイルなし版の後処理中に別作業あり。3条件で入力SHA、全フレーム、9カット、推論6表保持、整合性、外部キー、キー選択の品質基準を確認。既定と顔検出数が異なるフレームは全6段階5枚、コンパイルなし4枚。正解ラベルでの精度検証なし。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=baseline-r2-10min-post-20261226 -->
+
 <!-- dev-journal-entry:start id=schedule-temporal-keypoints-motion-c-20261226 -->
 ### 20:55 JST — 人工顔5点Motion Cを既存25工程の後続として専用キューに登録
 
