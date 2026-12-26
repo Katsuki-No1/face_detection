@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=face-turn-3d-20261226 -->
+### 15:04 JST — 成人男性の3D頭部を左右に振る動画と一周する動画の作成
+
+- ID: `face-turn-3d-20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 正面から横顔までの輪郭と遮蔽の変化が見えるよう、固定カメラで立体形状を描画。首を左右に振る動きと胸像全体の一周を別動画にした。
+
+実装:
+
+- Mint の Man Head（CC0、https://mint.gg/free-3d-models/european-man-head）を使用。outputs/face_turn_20261226/work/ に描画コードと素材を保存。首と襟、照明、背景を調整し、movie.py で各600フレームを生成してFFmpegでH.264に変換。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run
+
+結果:
+
+- not run
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/face_turn_20261226/face_turn.mp4（正面から左右85度を経て正面に戻る）と outputs/face_turn_20261226/face_360.mp4（毎秒36度の等速回転）
+
+検証と意図:
+
+- ffprobe と work/verify.py で各1080×1080、60 fps、10秒、無音、600フレームを確認。FFmpegの全フレームデコードは両方ともエラーなし。各8枚の代表フレームで正面・横顔・一周版の後頭部を目視確認。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=face-turn-3d-20261226 -->
+
 <!-- dev-journal-entry:start id=video-learning-without-dense-labels-20261226 -->
 ### 15:02 JST — 動画への追加注釈を省く3手法の研究比較とV4の注釈間隔の確認
 
