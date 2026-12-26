@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=part01-baseline-vitl-c20-submitted-v3-comparison -->
+### 15:46 JST — part01 four-model inference and submitted V3 asset audit
+
+- ID: `part01-baseline-vitl-c20-submitted-v3-comparison`
+- 状態: `in_progress`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- User requested current baseline, ViT-L freeze, prior C20 alpha .10 and comparison with documented submitted V3. Same 18000 frames at 30 fps; retained thresholds; no video-based selection.
+
+実装:
+
+- Added isolated inference and overlay runners. Submitted cleanup tree read-only; no checkpoints bundled and registry predates V3. Documented V3 hashes match main project archived V3 assets.
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run. Inference only; HEAD-free static FACE/ellipse to Query, C20 FACE/ellipse only.
+
+結果:
+
+- All three static models passed real-frame strict loading and output checks; singleton output matches registered inference. C20 CPU restore and all historical source hashes verified. Full inference in progress.
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- overlay/compare_model/part01_baseline_vitl_freeze_c20_v3_20261226
+
+検証と意図:
+
+- Submitted V3 FACE epoch30 and Query epoch15 weights exist in main repository and actual GPU inference passed. Current baseline FACE50/Query20 and ViT-L freeze FACE45/Query31 use saved EMA checkpoints.
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=part01-baseline-vitl-c20-submitted-v3-comparison -->
+
 <!-- dev-journal-entry:start id=face-turn-reference-size-20261226 -->
 ### 15:46 JST — 添付見本の顔の画素数と画質に合わせた回転動画・座標の作成
 
