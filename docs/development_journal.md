@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=natural-portrait-scenes-20261226 -->
+### 18:28 JST — Naturalの頭部を余白なしで切り抜き、6背景で合成と5点描画を確認
+
+- ID: `natural-portrait-scenes-20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- Natural の軸別候補上限360度/秒、seed 20261255、左右37区間・上下31区間の姿勢と5点を維持。輪郭ごとの最小矩形をそのまま等寸法化すると拡縮が生じるため、各コマは異なる寸法で保存し、配置を戻して一定の縮尺で合成する。
+
+実装:
+
+- 3Dの奥行きと頭部・首の境界から2倍解像度で透明度を描画。首と肩を外した頭部のWebP連番、頭部と肩までの2つの透過WebM、CC0の背景を用いた4秒ずつ6シーンを作成。自然な構図にするためシャツを画面下へ延長。背景変更HTML、ローカル写真をMP4化するスクリプト、切り出し位置と座標変換を同梱。学習や顔検出器による判定は実施していない。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run
+
+結果:
+
+- not run
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/face_turn_20261226/portrait_scenes/ の natural_scenes.mp4、natural_scenes_5points.mp4、natural_alpha.webm、natural_head_alpha.webm、studio.html、render_background.py、head_bounds.csv、landmarks.csv、six_scenes.jpg、README.txt、natural_scenes_kit.zip、natural_tight_webp.zip。作業スクリプトと検査記録は同階層のwork/。
+
+検証と意図:
+
+- 1,440コマすべてで頭部の最小矩形を確認。幅648～830、高さ820～986。work/validate.log で24秒・60fpsの両MP4、表示対象7200点の欠落なし。work/alpha-body-check.log、alpha-head-check.log にて透過復号後の可視口角の整数中心で被覆率が50%未満の例が各28件・26件あるが全可視点の3×3内に被覆率99%以上の人物画素あり。両WebMの透明度平均絶対誤差は全フレームで0.044/255未満。work/studio.log はNodeで表示ロジック確認、実ブラウザー未確認。work/smoke/ で両モード各60フレームを再合成。work/bundles.log とmanifest.sha256で各ZIP照合。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=natural-portrait-scenes-20261226 -->
+
 <!-- dev-journal-entry:start id=baseline-r2-gpu-20261226 -->
 ### 18:05 JST — V4 r2 動画推論のGPU最適化6段階とCUDA Graphsの実測
 
