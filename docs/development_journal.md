@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=v3-profile-selection-native-labels-20261226 -->
+### 16:45 JST — 横顔をV3基準で固定し、各版の正解で顧客V3と現行V4 r2を比較
+
+- ID: `v3-profile-selection-native-labels-20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 横顔の選定をV3の正解楕円の軸比で固定する方針をAGENTS.mdに記録。修正済みV4の形状を選定に使わず、各版の正解で採点。選択画像内の全顔と横顔本人を分ける。
+
+実装:
+
+- outputs/diagnostics/customer_v3_profile_selection_20261226/profile_eval.py、summary.py。customer_v3_baseline_r2_native_20261226の保存予測明細からV3軸比3以上を選定。画像SHA・元動画ID一致、正解中心間距離を長半径和で割って0.50以下で1対1対応。3–4、4–5、5以上、累計、V3遮蔽別、両版で点評価可能な顔、相互最近傍を集計。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run。全画面960顔楕円→検出顔256 Query、HEADなし。EMA V3 30/15・V4 r2 50/20、各登録閾値固定。追加推論・更新なし。点は型内1対1で重み2対1対2、GT頭部長辺の1.2倍で正規化。
+
+結果:
+
+- not run。val 398枚431顔、test 351枚388顔。test横顔再現率84.28/90.72%、全顔楕円IoU53.16/67.29%、5点F1@.10は83.47/83.01%、両版で点評価可能な354顔は84.22/83.01%。正解定義は異なる。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/diagnostics/customer_v3_profile_selection_20261226/report.html、profile.csv、{val,test}_mapping.csv、{val,test}.json、{v3,v4}/{val,test}/failure_review.html。AGENTS.mdの横顔選定規則。
+
+検証と意図:
+
+- 4組の元集計とSHA、登録元指標、全体集計再現、画像・顔の対応数、軸比区分、失敗例の対象IDと参照先、表12件とCSV80行を確認。test6顔は対応なし。valは欠落8顔・対応なし12顔。旧ラベル補完なし。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=v3-profile-selection-native-labels-20261226 -->
+
 <!-- dev-journal-entry:start id=customer-v3-vs-baseline-r2-20261226 -->
 ### 16:36 JST — 顧客版Face V3はV3、現行V4 r2はV4 r2の正解で個別評価（比較条件を訂正）
 
