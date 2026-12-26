@@ -11,7 +11,7 @@
 ## 2026-12-26
 
 <!-- dev-journal-entry:start id=customer-v3-vs-baseline-r2-20261226 -->
-### 16:29 JST — 顧客版Face V3と現行V4 r2を同じ修正ラベルで再採点
+### 16:36 JST — 顧客版Face V3はV3、現行V4 r2はV4 r2の正解で個別評価（比較条件を訂正）
 
 - ID: `customer-v3-vs-baseline-r2-20261226`
 - 状態: `completed`
@@ -20,35 +20,39 @@
 
 #### 1. 設計意図・判断根拠
 
-- Inference_deployment a0acf986 の Face V3 と V4 r2。登録閾値を主比較とし、共通閾値・r2 val最大F1も別集計。枠の改訂による影響を確認するため、同じ顔の中心位置と両者が出力した同じ点も比較。
+- Inference_deployment a0acf986 Face V3と現行V4 r2。前回V3もr2ラベルで採点した+18.34ptを今回の比較に使用しない。ユーザー指定に従い各版固有の正解とvalで固定した登録閾値で評価。母数が異なり、差は参考値。
 
 実装:
 
-- outputs/diagnostics/customer_v3_vs_baseline_r2_20261226/compare.py、paired.py val test、report.py。保存したPyTorch予測をSHA照合し、元動画分割のV4 r2 val 1992枚・test 2060枚で再採点。全画面960 FACE/楕円→顔crop256 Query、HEADなし。顔枠IoU0.50の1対1、点は型内対応2対1対2、GT頭部長辺×1.2。動画群bootstrap 2万回 seed42。
+- outputs/diagnostics/customer_v3_baseline_r2_native_20261226/native.py、report.py。各版の保存済みPyTorch予測を自版のみで集計。V3 r3 val2022/test2060枚、V4 r2 val1992/test2060枚。全画面960 FACE・楕円→検出顔crop256 Query、HEADなし。IoU0.50、点は型内1対1、重み2対1対2、GT頭部長辺×1.2。旧V3固定slotを分離。共通閾値も別表。
 
 #### 2. 学習条件・学習結果
 
 条件:
 
-- not run。EMA V3 FACE30/Query15、V4 r2 FACE50/Query20。入力・重み・登録を固定。CPU集計のみ。新規推論・配布版やTensorRTの変更なし。
+- not run。V3 EMA FACE30/Query15、V4 r2 EMA FACE50/Query20、seed42。CPU採点のみ。新規推論・学習・設定や重みの変更なし。
 
 結果:
 
-- not run。test 顔F1 77.17→95.51%、全顔楕円IoU 43.88→77.83%、全段5点F1 80.98→95.56%。同じ2830顔による中心位置の再現率は+0.85pt。横顔の5点F1はval 50.16→25.78%、test 48.07→28.21%（45顔39点）。
+- not run。test V3 2972顔11597点、V4 r2 2971顔11153点。顔F1 93.45/95.51%、全顔楕円IoU 71.14/77.83%、全段5点F1 93.78/95.56%。横顔394/45顔で母集団が異なる。
 
 #### 3. 出力・検証・可視化
 
 出力:
 
-- outputs/diagnostics/customer_v3_vs_baseline_r2_20261226/report.html、comparison.csv、points.csv、plan.json、{val,test}_paired.json、{v3,v4}/{val,test}/{metrics.json,failure_review.html,success.json}。基本・遮蔽・横顔、部位別、失敗例。
+- outputs/diagnostics/customer_v3_baseline_r2_native_20261226/report.html、comparison.csv、conditions.csv、provenance.json、{v3,v4}/{val,test}/{metrics.json,failure_review.html,success.json}。旧条件の記録はoutputs/diagnostics/customer_v3_vs_baseline_r2_20261226/に保全。
 
 検証と意図:
 
-- 予測・重み・画像・正解ハッシュ照合、学習と評価の動画/画像重複なし。4集計成功、現行V4の登録・共通条件で既存値と一致。HTML25表、画像リンク、CSV列数を確認。顧客アプリ速度・動画後処理は対象外。
+- 各版の登録・正解・画像・予測SHAと動画分割を確認。各splitで登録閾値と共通閾値の顔成績を元記録と照合。V3の形状とV4の条件別集計も一致。HTML17表、失敗例の画像版・リンクとCSV列数を確認。
 
 #### 4. 結果に対するユーザーの考え・認識
 
-> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+> **ユーザー原文:**
+>
+> v3の出力結果をv4で計算しているのではないか
+> v3とv4ではアノテーションデータを変えているので、同じデータでの比較は意味ない
+> v3はv3でv4はv4で比較するようにしてください
 <!-- dev-journal-entry:end id=customer-v3-vs-baseline-r2-20261226 -->
 
 <!-- dev-journal-entry:start id=head-multiview-references-20261226 -->
