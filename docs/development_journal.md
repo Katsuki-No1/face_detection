@@ -632,7 +632,11 @@
 
 #### 4. 結果に対するユーザーの考え・認識
 
-> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+> **ユーザー原文:**
+>
+> vit-sとtemporalがこのましいね
+> vit-sが最優秀
+> temoralは時系列的な揺れや誤検出があるので、やや負けるが、楕円の形状は理想に近い
 <!-- dev-journal-entry:end id=part01-baseline-vitl-c20-submitted-v3-comparison -->
 
 <!-- dev-journal-entry:start id=face-turn-reference-size-20261226 -->
