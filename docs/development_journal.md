@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=video-learning-without-dense-labels-20261226 -->
+### 15:02 JST — 動画への追加注釈を省く3手法の研究比較とV4の注釈間隔の確認
+
+- ID: `video-learning-without-dense-labels-20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 正解がある時刻での学習、未注釈区間の整合性、合成した移動と遮蔽、実動画での往復追跡を区別し、動画編集を増やさずに試せる範囲を調べた。
+
+実装:
+
+- 原論文8本の該当箇所と原図表9点をまとめた。現行V4と20261219_r2の各conversion_metadata.jsonから、trainに限りsource_group内の隣接差を時刻とフレーム番号で分けて集計。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run。学習・推論・モデル登録やキュー設定の変更なし。
+
+結果:
+
+- not run。SSVODの論文値はImageNet-VIDで55.0から63.8 mAP50。V4での改善量は未測定。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- reports/20261226-video-learning-without-dense-labels.html、reports/history.jsonl
+
+検証と意図:
+
+- 時刻がある現行8776枚とr2の13975枚はともに隣接間隔の中央値75.102秒、番号のみ2130枚は413フレーム。元動画との画像一致は未確認。Chromiumの幅1440、390、320pxで横あふれなし。全9図表の拡大、内部リンク、数式6箇所とコピー、引用元PDFを確認。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=video-learning-without-dense-labels-20261226 -->
+
 <!-- dev-journal-entry:start id=temporal-top16-r2-inputs-20261226 -->
 ### 14:47 JST — 次回のTemporal方式BをV4 r2のFACEと静止画に切替
 
