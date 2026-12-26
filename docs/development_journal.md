@@ -10,6 +10,51 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=video-release-v4-motion-c-gates-20261226 -->
+### 21:19 JST — 動画生成後のV4連続学習と5点Motion Cの実写検証・ゲート接続
+
+- ID: `video-release-v4-motion-c-gates-20261226`
+- 状態: `in_progress`
+- 記録元: `動画生成の完了後に本学習を開始し、復旧不能時には独立後続へ進め、時系列5点はゲート通過後に実施する依頼`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- HEADを使わず、全画面FACE・楕円から256角の顔crop、点用DINOv3、Motion C、Query Refinementの順に5点を予測。V4 r2 FACE epoch50 EMAと点DINOを固定し、点epoch20 EMAからheadと時間・位置補正を更新。型内1対1損失に速度1、加速度0.5を加える。検出漏れと曖昧な対応で履歴を切る。合成はtrainのみ。
+- V4 r2の実写正解画像は疎であり、時刻を詰めず同一元動画の映像とフレーム照合した。元映像と対応したval 5本189枚、test 3本132枚の前後最大7・8枚を復元。val 3枚は照合できず除外。正解点は中央の画像だけにあり、揺れと復帰時間の正解軌跡評価はN/A。V4全体と分母が異なる。
+
+実装:
+
+- 旧dispatch 80befd03…をattempts/before_video_launch_20261226に保全。合成計画書の変更を確認し、現仕様のスナップショットと生成物SHA256SUMSを固定。統括キューは34工程。R129 C→全時空間Top16→FACE EMA→5点Motion C→ViT-L Query。独立グループごとに成功と失敗・依存保留を分ける。品質試行を消化し不合格が確定した場合は対象の依存工程を保留し、他エラーは復旧可否を3時間監視で判定。全成功時のみcompletion。
+- 共通キューは稼働中の依存SHAに含まれるため登録時の専用契約を継承。motion_runner.jsonが実行時の追加契約。旧計画単体のschedule_onlyは維持。学習・評価に先立ちデータ、前段証跡、gateごとの成功記録、hashを照合。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- 5点Motion Cは合成30fps・10秒100本、200人トラック。1本20窓、GTと検出を半々、最大16時刻。実効64、AdamW 1e-4、wd 0.05、seed42、warmup5後cosine。最大40、最小10、patience5、min_delta 0.0001。実写対応顔の型別F1@NME0.10、点閾値0.70、Head長辺×1.2、2対1対2で選択。毎epoch last・改善時best、W&Bログ。単画像対照と同一検出cropのval・testを比較。
+- データ監査→schema初期一致と勾配→GPU 2更新→32更新の過学習でloss 5%以上低下かつNME低下→小規模3×32更新で実写val F1が初期より0.0001超改善→micro 4/8/16の実更新と検証。安全条件90%以下かつ83℃未満。3%以内は小さい方。
+
+結果:
+
+- R129 Cは監査23,774顔・128,458サンプルを確認し、schema、gpu_step、overfitを通過。固定データのloss低下88.62%、NME 0.07088→0.00271。5点Motion Cは本学習・正式ゲートともnot run。R129 Cはsmall_scaleを実行中。本学習はnot run。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- scripts/queue_after_video_20261226.py、scripts/watch_video_queue_quality.py、temporal_keypoints/{real_context,synthetic,engine,training}.py、tests/test_after_video_20261226.py
+- outputs/diagnostics/v4_resume_20261225/queue/{video/released.json,dispatch.json,status.json,motion_runner.json}、outputs/diagnostics/temporal_keypoints_motion_c_20261226/real_context.json、outputs/training_gates/r129_v4_c_points_20261219/
+
+検証と意図:
+
+- 生成側の最終動画・FACE・crop・照合ログと終了を確認。21:06 JSTにGPU計算なしを4回連続確認、753MiB・43℃。統括依存372件、引継ぎ37件、5点側355件を照合。合成の全ファイル・座標・重複・分割監査、CPU 64対象更新、実写5例のCPU接続確認。40テスト成功。失敗時の独立後続と未完扱いを模擬。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=video-release-v4-motion-c-gates-20261226 -->
+
 <!-- dev-journal-entry:start id=temporal-accessory-occlusion-xy-20261226 -->
 ### 21:10 JST — 100本のマスク・サングラス遮蔽点と装飾品の投影位置を明示
 
