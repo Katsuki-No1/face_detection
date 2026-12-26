@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=natural-diverse-ten-20261226 -->
+### 18:51 JST — Naturalの顔回転を架空の成人10人に展開し、5点と透過動画を作成
+
+- ID: `natural-diverse-ten-20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 表情と顔立ちを比較できるよう、20〜60代を想定した男女各5人に共通のNatural動作（seed 20261255、各軸の候補上限360度/秒、横37・縦31区間）と6背景を適用。5点の座標・可視性・選択状態を画像と同期させた。合成人物の可視化用。
+
+実装:
+
+- Z-Image-Turboで10人分の正面素材を作成。MediaPipeによる位置合わせ、共通の頭部メッシュの個別変形、眉と口角の小さな動き、深度による遮蔽判定を実装。側頭部・耳・後頭部は共通形状からの推定。頭部の透過領域を横960×縦1000に広げた。今回取得した公開画像生成用モデルの一時コピーはハッシュ照合後に除去し、取得コード、ハッシュ、正面素材および形状をworkに保存。既存の学習重み・モデル登録は変更していない。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run
+
+結果:
+
+- not run
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/face_turn_20261226/portrait_diverse/ に compare_10.mp4、preview_10.mp4、index.html、clips/、heads/、all_points.csv、README.txt、natural_10.zip と検証記録 work/{verification.json,checkalpha.log,package.log,test_ui.js} を保存。
+
+検証と意図:
+
+- 10人各24秒・60fps。1920×1080の5点付きと点なし20本を全復号。計72,000点の表示色を照合し欠落0、遮蔽211、全点遮蔽0コマ。透過WebM10本は全14,400コマを復号し可視点周囲の被写体欠落0、端の接触0。比較24秒、ダイジェスト40秒を全復号。Nodeによる操作・座標・全点非表示のテストを通過。ブラウザー実機再生は未確認。ZIP 74ファイルのCRC照合成功。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=natural-diverse-ten-20261226 -->
+
 <!-- dev-journal-entry:start id=baseline-r2-inference-explained-20261226 -->
 ### 18:44 JST — V4 r2 動画推論で時間が縮んだ仕組みと測定結果の解説
 
