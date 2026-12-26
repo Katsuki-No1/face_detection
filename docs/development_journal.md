@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=temporal-synthetic-keypoint-cleanup-20261226 -->
+### 20:31 JST — 時系列顔5点の中断した検証用データを削除
+
+- ID: `temporal-synthetic-keypoint-cleanup-20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- ユーザーの不要ファイル削除依頼を受け、計画のみに切り替えた直前の試作 temporal_100 に限定。計画書、素材、生成コード、設定、ログ、従来の成果物は保持。
+
+実装:
+
+- 対象パス、元動画のハッシュ、生成日時、リンク・利用中ファイルの有無を確認し、動画100、ラベル200、検出結果38、crop74、確認用4、一覧と表6、途中ファイルや一時キャッシュ等83を削除。計画書第8節の現状を更新。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run
+
+結果:
+
+- not run
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/face_turn_20261226/temporal_100/ の code/、logs/、設定と読込コードを保持。計画書は docs/temporal_synthetic_keypoint_plan_20261226.md。前回記録の未完成train.jsonlを含む不要な出力は削除済み。
+
+検証と意図:
+
+- 削除対象505ファイル、3,428,906,850バイトの消失を確認。元素材29件と保持したコード・設定・ログ28件のSHA256が削除前後で一致。作業領域の残量は196 KiB。学習、推論、動画生成、WSLの停止・圧縮は実施せず。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=temporal-synthetic-keypoint-cleanup-20261226 -->
+
 <!-- dev-journal-entry:start id=temporal-synthetic-keypoint-plan-20261226 -->
 ### 20:22 JST — 時系列顔5点データの条件精査・計画書作成と先行処理の中断
 
