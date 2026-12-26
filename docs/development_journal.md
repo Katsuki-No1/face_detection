@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=head-multiview-references-20261226 -->
+### 16:29 JST — 同一頭部の8方向・左右の耳を確認できる公開資料と生成ツールの調査
+
+- ID: `head-multiview-references-20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 前回の正面由来モデルと比較できる頭部の形状資料と、写真の多視点データ・角度生成ツールを調査。実写、スキャンの描画、生成による推定を区別。
+
+実装:
+
+- TU Berlin HUTUBSの公開3D形状58件からシミュレーター2件、再計測1件を除いた55人と、Lee Perry-Smithのカラー頭部1件を使用。正面、左右45度・90度・135度、背面、両耳の拡大をCPUで描画し、既存の女性モデルと比較するオフラインHTMLを作成。RenderMe-360、H3DS、Qwenの角度指定、DiffPortrait360、PanoHeadの公開情報とGPU環境を確認。外部への顔画像送信、生成モデルの実行、申請は行わず。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run
+
+結果:
+
+- not run
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/face_turn_20261226/multiview_sources/ の gallery.html、head_reference.zip、index.csv、README.txt、qwen_angles.txt、HUTUBS_meshes.zip、dimensions.zip、LeePerrySmith.glb、checksums.sha256。
+
+検証と意図:
+
+- 参考560枚と比較10枚の復号と640角、画像重複、各組の正面・側面・背面・両耳一覧を確認。NodeでHTML内の選択、対応画像、8方向自動再生、キー操作、前後移動をテスト。画像集ZIP577項目と取得ZIPのCRC合格。手元のRTX 4090は24GBでDiffPortrait360の最小30GB未満。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=head-multiview-references-20261226 -->
+
 <!-- dev-journal-entry:start id=portrait-anatomy-20261226 -->
 ### 16:20 JST — 回転する顔の横顔・耳・後頭部と5点投影を改訂
 
