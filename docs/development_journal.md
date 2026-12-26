@@ -93,41 +93,44 @@
 <!-- dev-journal-entry:end id=vitl-query-gpu-release-20261226 -->
 
 <!-- dev-journal-entry:start id=baseline-refresh-r2-comparison -->
-### 14:37 JST — 現行V4と補充V4 baselineの同一val/test比較・条件付き置換
+### 14:52 JST — 補充V4 baselineの同一val/test比較完了・一部悪化のため置換見送り
 
 - ID: `baseline-refresh-r2-comparison`
-- 状態: `in_progress`
-- 記録元: `ユーザー：同一test比較、valで閾値選択、悪化がなければ置換、旧baseline重み削除を許可`
+- 状態: `completed`
+- 記録元: `ユーザー：同じtestで比較し悪化がなければ置換、閾値はval、旧重み削除可`
 - Git: `409180b5711d` (`dirty`)
 
 #### 1. 設計意図・判断根拠
 
-- 現行FACE50/Query26と20261219_r2 baseline FACE50/Query20を、同じval1992枚/test2060枚で比較。HEADなし全画面顔楕円→顔crop Query、型内1対1。両モデルそれぞれvalで顔F1→通し点F1を最大化しtest固定。主要全体指標および定義済み遮蔽・横顔sliceの悪化があれば自動置換しない。
+- 現行V4 FACE50/Query26 EMAと20261219_r2 baseline FACE50/Query20 EMA。HEADなし全画面FACE楕円→顔crop Query。val1992枚2997顔、test2060枚2971顔、共通の型内対応。各valで顔F1→通し点F1を選択しtest前に固定。許容悪化なしの事前条件で比較。
 
 実装:
 
-- 新規の独立diagnostics内でCPU/FP32評価のみ。既存の一時停止キューがGPUleaseとregistry SHAを保持しているためGPU・旧キューは触れず、2threads×各4shardで顔推論を実行。
+- 最初のCPU予備評価はGPUlease解放を観測後に当該評価workerだけ停止して保全。GPU排他を取得し同じCUDA autocast条件で両モデルを全件評価。既存学習キューを操作せず、登録・重みを保持。
 
 #### 2. 学習条件・学習結果
 
 条件:
 
-- not run（学習は起動・再開しない）
+- not run（学習なし、既存モデルの推論と評価のみ）
 
 結果:
 
-- not run（学習結果なし）
+- test：現行→候補 bbox mAP74.2474→74.7352%、楕円mAP57.0267→62.2059%、顔F1 95.3357→95.5087%、通し点F1 95.2850→95.5620%。ただし顔Precision96.8078→96.5600%、FP92→100。test軸比3〜4の36顔は検出30→29、点F1 29.3417→26.4935%。軸比5以上3顔は検出3→2。改善と悪化が混在し、17個の指標/split/sliceチェックが低下。統計的有意性の主張ではない。
+- 閾値は現行face0.389892578125/point0.69775390625、候補face0.38916015625/point0.67578125。共通0.33/0.70も別集計。両者が出力した同一GT点10475点のtest NMEは1.30236→1.25429%。valの出力点集団差も別集計。
 
 #### 3. 出力・検証・可視化
 
 出力:
 
-- outputs/diagnostics/baseline_refresh_r2_comparison/plan.json
-- outputs/diagnostics/baseline_refresh_r2_comparison/dependencies_before.json
+- outputs/diagnostics/baseline_refresh_r2_comparison/report.md
+- outputs/diagnostics/baseline_refresh_r2_comparison/decision.json
+- outputs/diagnostics/baseline_refresh_r2_comparison/completion.json
+- outputs/diagnostics/baseline_refresh_r2_comparison/final_verification.json
 
 検証と意図:
 
-- 重みSHA、学習成功記録、val/test注釈と全4052画像のSHA、CPU4画像推論を確認。全件比較は実行中。登録変更・重み削除は未実施。
+- 全予測SHA/有限値、実行source/plan SHA、同一画像/注釈・動画/画像SHAのsplit重複0、COCO AP再計算一致、既存V4 7testsと採否境界チェック成功。基本・遮蔽12条件・横顔3条件・他のissue表と各split失敗例保存。未実施項目は理由付きN/A。現行登録と4本重みSHA不変。別キューの状態変更は外部変更として記録し、この作業では変更なし。
 
 #### 4. 結果に対するユーザーの考え・認識
 
