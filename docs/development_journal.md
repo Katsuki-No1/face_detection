@@ -465,40 +465,43 @@
 <!-- dev-journal-entry:end id=baseline-r2-inference-audit-20261226 -->
 
 <!-- dev-journal-entry:start id=part01-baseline-vitl-c20-submitted-v3-comparison -->
-### 15:46 JST — part01 four-model inference and submitted V3 asset audit
+### 16:35 JST — part01 four-model inference and submitted V3 asset audit
 
 - ID: `part01-baseline-vitl-c20-submitted-v3-comparison`
-- 状態: `in_progress`
+- 状態: `completed`
 - 記録元: `Codex`
 - Git: `409180b5711d` (`dirty`)
 
 #### 1. 設計意図・判断根拠
 
-- User requested current baseline, ViT-L freeze, prior C20 alpha .10 and comparison with documented submitted V3. Same 18000 frames at 30 fps; retained thresholds; no video-based selection.
+- User requested baseline, ViT-L freeze, C20 alpha .10 and documented submitted V3 comparison. Fixed source video, 18000 frames at 30 fps. Existing thresholds retained; no video-based tuning, smoothing or tracking.
 
 実装:
 
-- Added isolated inference and overlay runners. Submitted cleanup tree read-only; no checkpoints bundled and registry predates V3. Documented V3 hashes match main project archived V3 assets.
+- Added isolated static/C20 inference and rendering runners. Historical C20 registry is rebound only in this inference process; saved training contracts and current registry unchanged. Submitted cleanup folder is read-only.
 
 #### 2. 学習条件・学習結果
 
 条件:
 
-- not run. Inference only; HEAD-free static FACE/ellipse to Query, C20 FACE/ellipse only.
+- not run. Static HEAD-free FACE/ellipse -> crop Query. Current baseline FACE50/Query20 EMA; ViT-L freeze FACE45/Query31 EMA; documented V3 FACE30/Query15 EMA. C20 epoch20 alpha .10 FACE-only, original frozen V4 backbone.
 
 結果:
 
-- All three static models passed real-frame strict loading and output checks; singleton output matches registered inference. C20 CPU restore and all historical source hashes verified. Full inference in progress.
+- All four models completed 18000 frames. End-to-end inference stage excluding model load and rendering: baseline 469.04s (38.38fps), ViT-L freeze 1184.35s (15.20fps), V3 449.18s (40.07fps), C20 818.94s (21.98fps). Static batch4 FP16; C20 batch8 FP32 and no keypoint head. Detection counts are not accuracy.
 
 #### 3. 出力・検証・可視化
 
 出力:
 
-- overlay/compare_model/part01_baseline_vitl_freeze_c20_v3_20261226
+- overlay/compare_model/part01_baseline_vitl_freeze_c20_v3_20261226/comparison_4models.mp4
+- overlay/compare_model/part01_baseline_vitl_freeze_c20_v3_20261226/report.md; individual overlays; predictions.jsonl; manifest.json; submitted_v3_audit.json; assets_after_inference.json; completion.json
 
 検証と意図:
 
-- Submitted V3 FACE epoch30 and Query epoch15 weights exist in main repository and actual GPU inference passed. Current baseline FACE50/Query20 and ViT-L freeze FACE45/Query31 use saved EMA checkpoints.
+- Five output videos (four individual and grid) passed H264/yuv420p, frame-count, 600-second, 30fps and complete-decode checks. All input/model/config/registry hashes unchanged.
+- C20 reproduction exactly matches prior part01 on all 18000 frames: zero count mismatches and max absolute ellipse/score difference 0.0.
+- Submitted cleanup tree has no weight files and registry predates V3; it cannot run documented V3 as-is. Exact V3 weights/config match documentation SHA in main project; actual GPU smoke and full-video inference passed. Submitted tree unchanged.
 
 #### 4. 結果に対するユーザーの考え・認識
 
