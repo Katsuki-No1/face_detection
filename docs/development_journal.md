@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=face-turn-reference-size-20261226 -->
+### 15:46 JST — 添付見本の顔の画素数と画質に合わせた回転動画・座標の作成
+
+- ID: `face-turn-reference-size-20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- チャット内の見本で両瞳間隔を目視で約46pxと見積もり、既存3D人物の正面での間隔を合わせた。横向きの鼻先も画面に収めるため横幅は余裕を取った。画質は見た目の近似。
+
+実装:
+
+- outputs/face_turn_20261226/work/match_quality.py で元動画を200角に縮小後176×190にクロップ。軽いぼかしとノイズ、H.264圧縮を適用。CSVを画素中心基準で変換し、visible と selected を維持して点を再描画。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run
+
+結果:
+
+- not run
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/face_turn_20261226/reference_size/face_reference_size.zip に360度・左右85度の各点あり、点なし、CSV、プレビューと説明を収録。変更前の動画は保持。
+
+検証と意図:
+
+- work/verify_size.py で4本各600フレームを復号。各60fps、10秒。正面の瞳間隔は46.54px。全6000座標の変換と画面内収容、選択4860点の描画と360度版192〜419の全選択解除を確認。代表フレームを目視しZIPの8件のCRCを確認。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=face-turn-reference-size-20261226 -->
+
 <!-- dev-journal-entry:start id=face-turn-3d-selection-20261226 -->
 ### 15:43 JST — 顔の5点がすべて遮蔽されたフレームで全選択を解除
 
