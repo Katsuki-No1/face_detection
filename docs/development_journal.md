@@ -10,6 +10,47 @@
 
 ## 2026-12-26
 
+<!-- dev-journal-entry:start id=portrait-anatomy-20261226 -->
+### 16:20 JST — 回転する顔の横顔・耳・後頭部と5点投影を改訂
+
+- ID: `portrait-anatomy-20261226`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 正面の生成画像の顔立ちを保ち、他の成人女性の頭部を参考に耳・横顔・後頭部・首をつなげる。単眼から見えない奥行きは推定。従来と同じ左右85度と一周の各10秒、1080×1080、60fps。
+
+実装:
+
+- MakeHumanのCC0頭部・首を細分化して正面の輪郭と目鼻口に合わせた。耳の凹凸と張り出し、あご下、襟、後頭部の毛流れと細い毛を修正し、画像を投影して陰影を付けた。目2・鼻先1・口角2をメッシュに固定し、全点遮蔽では座標を保持して選択と表示を解除。前版を保全して別フォルダに書き出した。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run
+
+結果:
+
+- not run
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/face_turn_20261226/portrait_detail/ に portrait_detail.zip、profiles.jpg、comparison.jpg、occlusion.jpg、portrait.html、portrait.glb、動画4本、CSV2本、landmark_anchors.json、README.txt、work/ の生成・確認スクリプトとログを保存。
+
+検証と意図:
+
+- GLBの頂点・UV・法線・5点の投影、HTMLの描画処理、4動画各600フレーム、CSV各3000行を確認。選択中のマーカー欠落0。360度版は0始まり198〜403の206フレームで全5点非選択。前後の画像を確認。ZIP16ファイルCRC検査合格。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=portrait-anatomy-20261226 -->
+
 <!-- dev-journal-entry:start id=mosaic-v4-part01-open-20261226 -->
 ### 16:15 JST — Mosaic Studio 7.0.1で直近のV4 baselineの10分動画を開く
 
