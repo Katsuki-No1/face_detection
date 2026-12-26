@@ -10,6 +10,47 @@
 
 ## 2026-12-27
 
+<!-- dev-journal-entry:start id=top16-progress-20261227 -->
+### 06:29 JST — 全時空間Cross-Attention方式B（Top16）の本学習と保存状態の確認
+
+- ID: `top16-progress-20261227`
+- 状態: `in_progress`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- R129 Cの比較後に全時空間方式Bの進捗と保存状態を確認。既存のMotion B〜Eおよび5点Motion Cと区別する。
+
+実装:
+
+- scripts/queue_after_video_20261226.py の監視。起動済みの学習や設定の変更なし。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- configs/training_plans/temporal_top16_20261225.json。V4 r2 ViT-S FACE epoch 50 EMAから3層・Top16。動画train 1815フレーム・4394顔と静止画replay。seed42、micro4、実効16、検出器lr 1e-5、時間層1e-4、40 epoch固定。独立valがなくbestは選定しない。
+
+結果:
+
+- 12月27日06:29 JST、32 epoch完了、33を実行中。学習lossはepoch 1で24.7476、20で17.0213、32で15.9227。精度評価は未実施。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/diagnostics/temporal_top16_20261225/joint_top16/train/ のhistory、comparison_epoch20.pt、last.pt。outputs/diagnostics/v4_resume_20261225/queue/14_joint_top16_train/run.log、W&B tt675oal。
+
+検証と意図:
+
+- 統括と子のPID・開始時刻・実行先、先行13工程の成功と引継ぎを照合。各epochのフレーム数・顔数と、epoch 20・32の保存契約・モデル・optimizer状態を確認。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=top16-progress-20261227 -->
+
 <!-- dev-journal-entry:start id=r129-points-20261227-progress -->
 ### 03:33 JST — R129 Cの早期終了とV4 r2の同一検出cropによる比較結果
 
