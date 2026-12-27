@@ -8,6 +8,49 @@
 
 <!-- development-journal-entries -->
 
+## 2026-12-28
+
+<!-- dev-journal-entry:start id=motion-c-gates-real-val-20261228 -->
+### 03:50 JST — 5点Motion Cの小規模検証とViT-L Queryへの移行
+
+- ID: `motion-c-gates-real-val-20261228`
+- 状態: `failed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 合成100本のみで5点の時系列補正を学習し、実写V4 r2の対応顔で単画像初期値からの改善を判定する。
+
+実装:
+
+- scripts/queue_after_video_20261226.py 第20〜24工程。データ監査とschema、gpu_step、overfitに合格。small_scaleは規定の3回を完走し、改善条件に届かず終了。品質基準の変更や再試行は行わず、キューが依存する4工程を保留して独立したViT-L Queryへ移行した。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- FACE epoch 50 EMA、点DINO固定、点epoch 20 EMAにMotion Cを追加。GT・検出cropを窓ごとに選択。実効64、micro4、seed42、AdamW 1e-4、32更新×3回。実写valの型別F1@NME 0.10が初期値より0.0001超改善することが条件。
+
+結果:
+
+- 実写val 5本・189枚、対応する有効239顔、1036点（遮蔽171点）。初期F1 0.950044、検査中は0.944337、0.935353、0.946418。最良の3回目でもNME 0.017396→0.020096、遮蔽点NME 0.037694→0.040934。時系列の揺れは未評価。本学習、正式val、testはnot run。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/diagnostics/temporal_keypoints_motion_c_20261226/gates/small_scale/report.json、outputs/diagnostics/v4_resume_20261225/queue/24_temporal_keypoints_motion_c_20261226_small_scale/{failure,recovery}.json
+
+検証と意図:
+
+- 03:49 JST、失敗理由と初期値・3回の検証結果を照合。統括と子プロセスの開始時刻、作業先、コマンド、後続のsmall_scaleログでViT-L Queryの15/20 epochまでを確認。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=motion-c-gates-real-val-20261228 -->
+
 ## 2026-12-27
 
 <!-- dev-journal-entry:start id=v4-face-ema-training-20261227 -->
