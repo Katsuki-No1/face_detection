@@ -11,10 +11,10 @@
 ## 2026-12-27
 
 <!-- dev-journal-entry:start id=top16-progress-20261227 -->
-### 06:29 JST — 全時空間Cross-Attention方式B（Top16）の本学習と保存状態の確認
+### 09:38 JST — 全時空間Cross-Attention方式B（Top16）の本学習完了と保存状態の確認
 
 - ID: `top16-progress-20261227`
-- 状態: `in_progress`
+- 状態: `completed`
 - 記録元: `Codex`
 - Git: `409180b5711d` (`dirty`)
 
@@ -24,7 +24,7 @@
 
 実装:
 
-- scripts/queue_after_video_20261226.py の監視。起動済みの学習や設定の変更なし。
+- scripts/queue_after_video_20261226.py の監視。Top16は設定変更なしで完了。
 
 #### 2. 学習条件・学習結果
 
@@ -34,17 +34,17 @@
 
 結果:
 
-- 12月27日06:29 JST、32 epoch完了、33を実行中。学習lossはepoch 1で24.7476、20で17.0213、32で15.9227。精度評価は未実施。
+- 12月27日06:29 JSTにepoch 33を実行中、07:17に40 epoch完了を統括が確認。学習lossはepoch 1で24.7476、20で17.0213、32で15.9227、40で15.4156。精度評価は未実施。
 
 #### 3. 出力・検証・可視化
 
 出力:
 
-- outputs/diagnostics/temporal_top16_20261225/joint_top16/train/ のhistory、comparison_epoch20.pt、last.pt。outputs/diagnostics/v4_resume_20261225/queue/14_joint_top16_train/run.log、W&B tt675oal。
+- outputs/diagnostics/temporal_top16_20261225/joint_top16/train/ のhistory、comparison_epoch20.pt、last.pt、success.json。outputs/diagnostics/v4_resume_20261225/queue/14_joint_top16_train/run.log、W&B tt675oal。
 
 検証と意図:
 
-- 統括と子のPID・開始時刻・実行先、先行13工程の成功と引継ぎを照合。各epochのフレーム数・顔数と、epoch 20・32の保存契約・モデル・optimizer状態を確認。
+- 統括PID・開始時刻・実行先と14工程の成功と引継ぎを照合。全epochのフレーム数・顔数、epoch 20・40の保存契約、モデル、optimizer、SHA、W&B同期完了を確認。
 
 #### 4. 結果に対するユーザーの考え・認識
 
