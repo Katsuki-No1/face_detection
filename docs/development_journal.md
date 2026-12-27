@@ -10,6 +10,47 @@
 
 ## 2026-12-27
 
+<!-- dev-journal-entry:start id=v4-face-ema-schema-recovery-20261227 -->
+### 09:38 JST — FACE EMAのschema工程で発生した排他制御の不整合からの復旧
+
+- ID: `v4-face-ema-schema-recovery-20261227`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 全時空間Top16の完了後にFACE EMAのCPU検査で停止。親がCPU工程のロック取得を省略する一方で子が全EMA工程にロックを要求し、検査本体の前にEMA leaseエラーとなった。
+
+実装:
+
+- 先行14工程と登録ハッシュ、GPU空き、出力未作成、統括PIDを確認。既存の共通ロックを排他取得し、CUDAを無効にしてscripts.run_v4_face_ema_official_20261226.run('schema')を実行。失敗証跡と実行中の認証済みソースを維持。今回のschemaだけを復旧し、親子の実装は変更していない。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- V4 r2のFACE・楕円でEMA decay 0.999633。4ゲートと選択条件を維持。
+
+結果:
+
+- 09:38 JST、20157枚の分割とモデル、重み、設定、検査出力・成功記録の照合後にverified_recoveryをatomic記録。統括PID 205481が15工程目を受理し、GPU排他を取得して16工程目のgpu_stepへ移行。FACE EMA本学習はnot run。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/diagnostics/v4_resume_20261225/queue/15_v4_face_ema_official_20261226_schema/{failure.json,run.log,recovery_schema.log,recovery.json}、15_verified.json、outputs/training_gates/v4_face_ema_official_20261226/schema/{report.json,success.json}
+
+検証と意図:
+
+- 失敗記録のSHAと正規検査結果のSHAを保存し、15_handoff.jsonと16工程目のPID 280543・開始時刻・コマンド・作業先を照合。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=v4-face-ema-schema-recovery-20261227 -->
+
 <!-- dev-journal-entry:start id=top16-progress-20261227 -->
 ### 09:38 JST — 全時空間Cross-Attention方式B（Top16）の本学習完了と保存状態の確認
 
