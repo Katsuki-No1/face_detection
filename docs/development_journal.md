@@ -10,6 +10,47 @@
 
 ## 2026-12-27
 
+<!-- dev-journal-entry:start id=v4-face-ema-training-20261227 -->
+### 12:35 JST — V4 r2 FACE EMA本学習と検証の定期確認
+
+- ID: `v4-face-ema-training-20261227`
+- 状態: `in_progress`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- V4 r2 baselineの全画面FACE・楕円のEMA減衰率を0.9999から0.999633に変更した専用実験。HEAD段と点学習は含まない。
+
+実装:
+
+- scripts/queue_after_video_20261226.py の第19工程を確認。10:15 JSTに4ゲート通過後の本学習工程へ移行。監視時の条件変更、重複起動なし。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- configs/dinov3_deimv2/v4_face_ema_official_20261226.yaml。WIDER FACE初期重み、V4 r2、seed 0、microbatch 8×蓄積2、実効16。最大70、最小20、5 epochごとのvalでbbox mAP最大のEMAを保存、patience 6回。
+
+結果:
+
+- 12月27日12:35 JST時点で10 epoch完了、val 1992枚・2997顔。epoch 5→10でbbox mAP 0.738675→0.748148、楕円mAP 0.608403→0.634618。暫定bestはepoch 10、F1は固定閾値0.33で0.954054、val最適閾値0.34で0.954946。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/experiments/v4_face_ema_official_20261226/ のmetrics.csv、val_metrics.csv、checkpoints/{best_val_map,last}.pt、W&B e2ccb985177e8d94。outputs/diagnostics/v4_resume_20261225/queue/19_v4_face_ema_official_20261226_train/run.log
+
+検証と意図:
+
+- 統括・子・実行プロセス、18工程の引継ぎと成功証跡、検証ログと重みのepochを照合。bestとlastはepoch 10。D実空き27.17 GiB。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=v4-face-ema-training-20261227 -->
+
 <!-- dev-journal-entry:start id=v4-face-ema-schema-recovery-20261227 -->
 ### 09:38 JST — FACE EMAのschema工程で発生した排他制御の不整合からの復旧
 
