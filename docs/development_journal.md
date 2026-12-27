@@ -10,6 +10,48 @@
 
 ## 2026-12-28
 
+<!-- dev-journal-entry:start id=vitl-query-and-v4-queue-final-20261228 -->
+### 06:46 JST — ViT-L Query本学習完了とV4連続キューの最終確認
+
+- ID: `vitl-query-and-v4-queue-final-20261228`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 5点Motion Cのゲート不合格後に独立したViT-L Queryが正常に学習・保存されたか確認し、未実施工程を区別する。
+
+実装:
+
+- scripts/queue_after_video_20261226.pyの第29〜34工程、統括の終了記録、W&Bと実行プロセスを照合。学習の再起動やモデル登録の変更なし。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- V4 r2、WIDERなし。ViT-L全層更新のFACE epoch 20 EMAからDINOを初期化し、Queryの全層を更新。train 23774件、val 2709件。seed 42、microbatch 16×蓄積4、学習率はbackbone 1.25e-5、head 5e-4。最大40、最小10、patience 5検証。毎epochの条件付き型別F1@NME 0.10を最大化。
+
+結果:
+
+- ViT-L Queryの4ゲートと本学習が完了。epoch 11でval F1 0.965362、同epochのNME 0.012154。以降5回改善せずepoch 16で早期終了。最後のF1 0.963815。OOMなし。testは未実施。
+- 12月28日05:13 JST、統括は全34工程中29成功、1不合格、4依存保留、残り0でincomplete。R129 C、全時空間Top16、FACE EMA、ViT-L Queryは本学習完了。5点Motion Cは小規模ゲート不合格のためバッチ事前検査・本学習・val・testを未実施。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/landmark_detection/v4_triplet_20261219_vitl_unfreeze_query/query_refinement/ のmetrics.csv、training_summary.json、training_success.json、runtime_batch_attempts.json、checkpoints/。W&B 2887f0c4830fe0a0。outputs/diagnostics/v4_resume_20261225/queue/{34_verified,34_handoff,incomplete,status}.json
+
+検証と意図:
+
+- 引継ぎ順、専用の成功記録、bestとlastのepoch・EMAとoptimizer状態、W&B同期完了を確認。統括PID終了、GPU計算プロセスなし。D実空き16.74 GiB。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=vitl-query-and-v4-queue-final-20261228 -->
+
 <!-- dev-journal-entry:start id=motion-c-gates-real-val-20261228 -->
 ### 03:50 JST — 5点Motion Cの小規模検証とViT-L Queryへの移行
 
