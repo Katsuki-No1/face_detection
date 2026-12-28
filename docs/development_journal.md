@@ -10,6 +10,47 @@
 
 ## 2026-12-28
 
+<!-- dev-journal-entry:start id=replay-before-face-20261228 -->
+### 22:36 JST — 5点Motion Cの実写静止画併用条件を顔用Motion B〜Eの前へ移動
+
+- ID: `replay-before-face-20261228`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- ユーザーの順序変更に従い、合成動画のみの5点Motion Cと比較動画生成→5点Motion CのV4実写静止画併用と比較動画生成→顔用Motion B〜Eの順に更新。先行の学習は継続。
+
+実装:
+
+- PID、開始時刻、作業先、コマンド、GPU使用、子プロセスと依存記録から待機のみであることを確認した旧ワーカー2件を終了。旧登録・検査・ソース計32ファイルを保全。両キューの先行ジョブ指定を更新し、scripts/motion_handoff_20261228.pyで両形式の完了記録と各工程の成功・依存ハッシュを検証。個別の失敗と中断を区別。CPU再登録後に各待機ワーカーを起動。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- 先行ジョブの指定以外は旧設定と完全一致。5点は元の動画と同じ順、64動画顔＋実写64顔、静止画の時間経路なし。顔用B〜Eも元の4条件と静止画抽出順を保持。全条件40 epoch、比較重み20・40。
+
+結果:
+
+- 22時36分JST時点、動画のみはPID 325727のままepoch 26進行中。実写併用のPID 352910は動画のみの終了待ち、顔用PID 353055は実写併用の終了待ち。追加2件のGPU検査・本学習はnot run。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/diagnostics/replay_before_face_20261228/ のoriginal、archive.json、order_verified.json。新規dispatchはtemporal_keypoints_replay_20261228 が89003e18cff1e05b8261f0d1bc639a6098629b770febd9ed53d387b5028d9378、temporal_motion_r2_20261228 が0c981db6f9b932e023d88d583e2e70fbeb34072edff41339d921223d62732c35。
+
+検証と意図:
+
+- 55テスト通過。再登録後のデータ監査・schema計6報告は保全分と一致。全ジョブの実プロセス、依存SHA、予約順と照合しGPU占有は先行学習のみ。D実空き約17GiB。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=replay-before-face-20261228 -->
+
 <!-- dev-journal-entry:start id=temporal-keypoints-replay-20261228 -->
 ### 22:10 JST — 5点Motion CにV4 r2実写静止画を併用する比較条件を追加予約
 
