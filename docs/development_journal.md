@@ -52,10 +52,10 @@
 <!-- dev-journal-entry:end id=replay-before-face-20261228 -->
 
 <!-- dev-journal-entry:start id=temporal-keypoints-replay-20261228 -->
-### 01:13 JST — 5点Motion CのV4 r2実写静止画併用学習と中間重みの確認
+### 04:11 JST — 5点Motion CのV4 r2実写静止画併用学習と比較動画30本の生成完了
 
 - ID: `temporal-keypoints-replay-20261228`
-- 状態: `in_progress`
+- 状態: `completed`
 - 記録元: `Codex`
 - Git: `409180b5711d` (`dirty`)
 
@@ -76,17 +76,18 @@
 結果:
 
 - V4 r2 train 16105枚23774顔、点あり21875顔、点なし1899顔。CPUの同一バッチで動画loss 0.341462は両条件同じ、静止画loss 0.131868、合計0.473330。実写での優劣は未判定。
-- 12月28日22時09分の当初予約を同日22時35分に再登録。動画のみの完了後、23時19分JSTに実写併用の本学習を開始。12月29日01時12分JSTにepoch 32完了、33進行中。動画の学習lossはepoch 1→20→32で0.221682→0.085490→0.067002、静止画は0.134984→0.112805→0.102124。実写の改善は未判定。40 epoch保存・比較動画生成は未完了。
+- 12月28日22時09分の当初予約を同日22時35分に再登録。動画のみの完了後、23時19分JSTに本学習を開始し12月29日01時39分に40 epoch、19128更新を完了。epoch 1→20→40で動画の学習lossは0.221682→0.085490→0.064774、静止画は0.134984→0.112805→0.099872。最終の動画速度loss 0.000370、加速度loss 0.000661、合成train NME 0.006697。01時41分に比較動画生成完了。実写での改善は目視まで保留。
 
 #### 3. 出力・検証・可視化
 
 出力:
 
-- outputs/diagnostics/temporal_keypoints_replay_20261228/ のqueue、data、gates、preflight、train/history.json、train/checkpoints.json、train/comparison_epoch20.pt、train/last.pt。現行dispatch 89003e18cff1e05b8261f0d1bc639a6098629b770febd9ed53d387b5028d9378。旧登録はoutputs/diagnostics/replay_before_face_20261228/original/に保全。W&B 0e65sqbe。
+- outputs/diagnostics/temporal_keypoints_replay_20261228/ のqueue、data、gates、preflight、train/history.json、train/checkpoints.json、train/comparison_epoch20.pt、train/last.pt。現行dispatch 89003e18cff1e05b8261f0d1bc639a6098629b770febd9ed53d387b5028d9378。旧登録はoutputs/diagnostics/replay_before_face_20261228/original/に保全。W&B 0e65sqbe。 review/ep20_clip_01.mp4〜ep20_clip_15.mp4、ep40_clip_01.mp4〜ep40_clip_15.mp4、review/report.json、queue/completion.json。
 
 検証と意図:
 
-- データ監査・4ゲート・preflightの成功、73依存、引継ぎ、PID 352910・開始時刻・作業先・コマンド・GPUとW&B同期開始を確認。20と32 epochの重みSHA、履歴、各128テンソルの有限性、lastのoptimizerを照合。32 epochまで両条件で学習率、更新数、動画顔フレーム数、micro16が一致。静止画は点ヘッドのみ更新し、CPUの同一動画バッチで動画の損失とNMEが一致。順序変更後の関連55テスト通過。
+- 全8工程の成功記録、73依存、引継ぎと完了、PID 352910・開始時刻・作業先・コマンド・終了、GPU解放とW&B同期終了を確認。全40 epochで動画のみと学習率、更新数、動画顔フレーム数、micro16が一致。20・40 epochの重みSHA、履歴、各128テンソルの有限性、lastのoptimizerを照合。静止画は点ヘッドのみ更新し、CPUの同一動画バッチで動画の損失とNMEが一致。順序変更後の関連55テスト通過。
+- 20 epoch重みSHA256 bc6696c69cbed919b7002e3b36a58ec68a3e2ec6beaeeef848b5e7d5ee2a8703、40 epoch重みSHA256 7dfb81d067d1b7e767a1770cf042be77717fe6c01fc703f962aa80ee236926fa。実写15区間×2、合計3024フレームの復号・解像度・fps・比較列と両時点の顔検出数を照合。clip_04は共通の顔検出なしが各56フレーム。点モデルの欠落評価から除く。
 
 #### 4. 結果に対するユーザーの考え・認識
 
