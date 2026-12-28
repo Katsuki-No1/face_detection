@@ -94,7 +94,7 @@
 <!-- dev-journal-entry:end id=temporal-keypoints-replay-20261228 -->
 
 <!-- dev-journal-entry:start id=temporal-motion-r2-20261228 -->
-### 21:36 JST — 全時空間Top16と同じV4 r2初期重み・同じ抽出順で顔用Motion B〜Eを予約
+### 03:33 JST — 顔用Motion B〜Eの全16ゲート通過とMotion Bの20 epoch比較重み保存
 
 - ID: `temporal-motion-r2-20261228`
 - 状態: `in_progress`
@@ -107,7 +107,7 @@
 
 実装:
 
-- 新規 scripts/queue_temporal_motion_r2_20261228.py で既存のMotion B〜Eの実装とTop16のr2入力を接続。先行 temporal_keypoints_video_20261228 の本学習・目視比較動画とプロセスの終了を待ち、GPU空き4回連続確認と共通ロックで排他。先行の明示的な失敗は独立後続として記録。全条件のゲートを先行し、各4成功記録のある条件をB→C→D→Eの順で実行。以前の時系列境界テストが現行の登録を参照して失敗したため、当時のSHAに一致する履歴登録をテスト内だけで指定。
+- 新規 scripts/queue_temporal_motion_r2_20261228.py で既存のMotion B〜Eの実装とTop16のr2入力を接続。順序変更後の先行 temporal_keypoints_replay_20261228 の本学習・目視比較動画とプロセスの終了を待ち、GPU空き4回連続確認と共通ロックで排他。先行の明示的な失敗は独立後続として記録。全条件のゲートを先行し、各4成功記録のある条件をB→C→D→Eの順で実行。以前の時系列境界テストが現行の登録を参照して失敗したため、当時のSHAに一致する履歴登録をテスト内だけで指定。
 
 #### 2. 学習条件・学習結果
 
@@ -117,17 +117,17 @@
 
 結果:
 
-- 2026年12月28日21時35分JST、4条件のschema成功。GPU検査と本学習はnot run。先行の5点はepoch 3、待機PID 329187。GPUを使用しているのは先行PID 325727のみ。3時間ごとの監視を設定。
+- 12月28日21時35分に当初登録。22時35分に5点実写併用の後続として再登録。先行の完了確認後にB〜E全16ゲート成功。12月29日01時50分JSTにB本学習開始。03時33分にepoch 21/40進行中。epoch 1→20の動画lossは22.4461→13.4085、静止画lossは22.1735→16.9902、楕円lossは0.08727→0.03644。C・D・Eの本学習は順番待ち。障害・依存保留なし。
 
 #### 3. 出力・検証・可視化
 
 出力:
 
-- configs/training_plans/temporal_motion_r2_20261228.json、outputs/diagnostics/temporal_motion_r2_20261228/queue/{dispatch,registered,launch,status}.json、各条件のschema/success.json。dispatch SHA256 3187ed76936640a0e1f800bf300f476f99a31d24dabc9867e9d78e2baf3b6756。全試行終了後にcomparison.jsonを出力予定。
+- configs/training_plans/temporal_motion_r2_20261228.json、outputs/diagnostics/temporal_motion_r2_20261228/queue/{dispatch,registered,launch,status,handoff,current}.json、各ゲートのsuccess.jsonとreport.json。現行dispatch SHA256 0c981db6f9b932e023d88d583e2e70fbeb34072edff41339d921223d62732c35。B/train/のhistory、progress.json、comparison_epoch20.ptとlast.ptを確認。epoch 20のSHA256 c81feb956aeffdd5e708153af799f1d64640ba071d2d7d2528ba15ee2d56e509。W&B um274bjv。全条件終了後にcomparison.jsonを出力予定。
 
 検証と意図:
 
-- 既存Top16の4ゲート、本学習、40件の履歴、20・40 epoch重みとoptimizer、r2の全40 epochの静止画抽出顔数を照合。B〜Eの各検出器とEの一次検出器で初期813テンソルがr2 EMAと完全一致。テスト48件通過。379依存、PID、開始時刻、作業先、コマンド、GPU、D実空き約17GiBを確認。実写での優劣は未判定。
+- 既存Top16の4ゲート、本学習、40件の履歴、20・40 epoch重みとoptimizer、r2の全40 epochの静止画抽出顔数を照合。B〜Eの各検出器とEの一次検出器で初期813テンソルがr2 EMAと完全一致。テスト48件通過。順序変更後の55テストも通過。382依存、先行の完了記録、16ゲート、監視PID353055・学習PID411898の開始時刻とコマンド・作業先、W&B同期開始、Bの各epochの件数および20 epochの両ファイルの重み、optimizerと契約を照合。GPU約13GiB、D実空き約17GiB。実写目視による優劣は未判定。
 
 #### 4. 結果に対するユーザーの考え・認識
 
