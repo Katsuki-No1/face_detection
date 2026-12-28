@@ -52,7 +52,7 @@
 <!-- dev-journal-entry:end id=replay-before-face-20261228 -->
 
 <!-- dev-journal-entry:start id=temporal-keypoints-replay-20261228 -->
-### 22:10 JST — 5点Motion CにV4 r2実写静止画を併用する比較条件を追加予約
+### 01:13 JST — 5点Motion CのV4 r2実写静止画併用学習と中間重みの確認
 
 - ID: `temporal-keypoints-replay-20261228`
 - 状態: `in_progress`
@@ -61,11 +61,11 @@
 
 #### 1. 設計意図・判断根拠
 
-- 合成動画のみのtemporal_keypoints_video_20261228と同じ初期重み・動画・更新回数で、実写静止画の併用効果を確認。単フレームの正確さと時系列の安定性を目視比較する。現行試行と顔用Motion B〜Eの予約は変更しない。
+- 合成動画のみのtemporal_keypoints_video_20261228と同じ初期重み・動画・更新回数で、実写静止画の併用効果を確認。単フレームの正確さと時系列の安定性を目視比較する。
 
 実装:
 
-- configs/training_queues/temporal_keypoints_replay_20261228.json とtemporal_keypoints/replay_engine.py、replay_train.py、replay_queue.pyを追加。顔用Motion B〜E終了後、GPU排他と空き確認、gpu_step、overfit、small_scale、preflight、train、reviewの順。静止画はV4 r2のtrainのみ。正解楕円から1.25倍の長軸正方形256角に切り出し、追加拡張なし。全点欠落も存在判定の教師に含める。
+- configs/training_queues/temporal_keypoints_replay_20261228.json とtemporal_keypoints/replay_engine.py、replay_train.py、replay_queue.pyを追加。動画のみの比較動画生成後、顔用Motion B〜Eの前に、GPU排他と空き確認、gpu_step、overfit、small_scale、preflight、train、reviewの順。静止画はV4 r2のtrainのみ。正解楕円から1.25倍の長軸正方形256角に切り出し、追加拡張なし。全点欠落も存在判定の教師に含める。
 
 #### 2. 学習条件・学習結果
 
@@ -75,17 +75,18 @@
 
 結果:
 
-- GPU検査・本学習・比較動画はnot run。12月28日22時09分JST、dataとschema成功後、PID342755で顔用Motion B〜Eの待機を開始。先行する動画のみはepoch16。V4 r2 train 16105枚23774顔、点あり21875顔、点なし1899顔。CPUの同一バッチで動画loss 0.341462は両条件同じ、静止画loss 0.131868、合計0.473330。実写での優劣は未判定。
+- V4 r2 train 16105枚23774顔、点あり21875顔、点なし1899顔。CPUの同一バッチで動画loss 0.341462は両条件同じ、静止画loss 0.131868、合計0.473330。実写での優劣は未判定。
+- 12月28日22時09分の当初予約を同日22時35分に再登録。動画のみの完了後、23時19分JSTに実写併用の本学習を開始。12月29日01時12分JSTにepoch 32完了、33進行中。動画の学習lossはepoch 1→20→32で0.221682→0.085490→0.067002、静止画は0.134984→0.112805→0.102124。実写の改善は未判定。40 epoch保存・比較動画生成は未完了。
 
 #### 3. 出力・検証・可視化
 
 出力:
 
-- outputs/diagnostics/temporal_keypoints_replay_20261228/queue/ のdispatch、registered、launch、statusとdata・gates/schemaの各成功記録。dispatch SHA256 c2a333c6ac001f53fca4897a207161bef67cacae153a76ce31d94511a7008510。
+- outputs/diagnostics/temporal_keypoints_replay_20261228/ のqueue、data、gates、preflight、train/history.json、train/checkpoints.json、train/comparison_epoch20.pt、train/last.pt。現行dispatch 89003e18cff1e05b8261f0d1bc639a6098629b770febd9ed53d387b5028d9378。旧登録はoutputs/diagnostics/replay_before_face_20261228/original/に保全。W&B 0e65sqbe。
 
 検証と意図:
 
-- 画像ハッシュと元動画分割、先行設定、75依存、PID・起動時刻・コマンドとGPU未占有を照合。静止画から5点ヘッドだけに勾配が流れること、動画の速度・加速度・NMEも一致することを確認。関連52テスト通過。追加条件も3時間ごとに監視。
+- データ監査・4ゲート・preflightの成功、73依存、引継ぎ、PID 352910・開始時刻・作業先・コマンド・GPUとW&B同期開始を確認。20と32 epochの重みSHA、履歴、各128テンソルの有限性、lastのoptimizerを照合。32 epochまで両条件で学習率、更新数、動画顔フレーム数、micro16が一致。静止画は点ヘッドのみ更新し、CPUの同一動画バッチで動画の損失とNMEが一致。順序変更後の関連55テスト通過。
 
 #### 4. 結果に対するユーザーの考え・認識
 
