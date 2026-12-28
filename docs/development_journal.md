@@ -10,6 +10,47 @@
 
 ## 2026-12-28
 
+<!-- dev-journal-entry:start id=temporal-motion-r2-20261228 -->
+### 21:36 JST — 全時空間Top16と同じV4 r2初期重み・同じ抽出順で顔用Motion B〜Eを予約
+
+- ID: `temporal-motion-r2-20261228`
+- 状態: `in_progress`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 完了した全時空間Cross-Attention方式B（joint_top16、3層）と、顔用Motion B〜Eを揃えて比較する。旧B〜Eは全て40 epoch完了済みだが、旧V4と静止画10906枚を使用したため、初期重み・静止画の差がある。既存記録と重みは保全し、4条件を独立した新規試行として登録。5点Motion Cとは別。
+
+実装:
+
+- 新規 scripts/queue_temporal_motion_r2_20261228.py で既存のMotion B〜Eの実装とTop16のr2入力を接続。先行 temporal_keypoints_video_20261228 の本学習・目視比較動画とプロセスの終了を待ち、GPU空き4回連続確認と共通ロックで排他。先行の明示的な失敗は独立後続として記録。全条件のゲートを先行し、各4成功記録のある条件をB→C→D→Eの順で実行。以前の時系列境界テストが現行の登録を参照して失敗したため、当時のSHAに一致する履歴登録をテスト内だけで指定。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- 全画面960 FACE・楕円。Bは同位置、Cは学習オフセット、Dは長距離の低解像度特徴を追加、Eはさらに各長距離時刻の上位3件を最大30件伝搬し補助損失1。固定DINOとEの一次検出、更新は時間層と検出器encoder・decoder。V4 r2 ViT-S FACE epoch 50 EMAから開始。動画train 13区間1815フレーム4394顔とr2静止画train 16105枚から毎epoch1815枚。過去7・現在・未来8。AdamW、時間層1e-4、検出器1e-5、seed42。比較元と時間損失の区切りを揃えてmicro4・実効16。速度1、加速度0.5、孤立1、静止画1。40 epoch固定、20と40で目視比較用に保存。W&Bは条件別。独立val・best選択なし。
+
+結果:
+
+- 2026年12月28日21時35分JST、4条件のschema成功。GPU検査と本学習はnot run。先行の5点はepoch 3、待機PID 329187。GPUを使用しているのは先行PID 325727のみ。3時間ごとの監視を設定。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- configs/training_plans/temporal_motion_r2_20261228.json、outputs/diagnostics/temporal_motion_r2_20261228/queue/{dispatch,registered,launch,status}.json、各条件のschema/success.json。dispatch SHA256 3187ed76936640a0e1f800bf300f476f99a31d24dabc9867e9d78e2baf3b6756。全試行終了後にcomparison.jsonを出力予定。
+
+検証と意図:
+
+- 既存Top16の4ゲート、本学習、40件の履歴、20・40 epoch重みとoptimizer、r2の全40 epochの静止画抽出顔数を照合。B〜Eの各検出器とEの一次検出器で初期813テンソルがr2 EMAと完全一致。テスト48件通過。379依存、PID、開始時刻、作業先、コマンド、GPU、D実空き約17GiBを確認。実写での優劣は未判定。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=temporal-motion-r2-20261228 -->
+
 <!-- dev-journal-entry:start id=temporal-keypoints-video-20261228 -->
 ### 21:30 JST — 5点Motion Cの時系列安定性を目視で検証する動画実験と本学習開始
 
