@@ -134,40 +134,41 @@
 <!-- dev-journal-entry:end id=temporal-motion-r2-20261228 -->
 
 <!-- dev-journal-entry:start id=temporal-keypoints-video-20261228 -->
-### 21:30 JST — 5点Motion Cの時系列安定性を目視で検証する動画実験と本学習開始
+### 00:32 JST — 5点Motion Cの合成動画のみの本学習と実写比較動画15本の生成完了
 
 - ID: `temporal-keypoints-video-20261228`
-- 状態: `in_progress`
+- 状態: `completed`
 - 記録元: `Codex`
 - Git: `409180b5711d` (`dirty`)
 
 #### 1. 設計意図・判断根拠
 
-- 時系列の安定性を判断する目的に合わせ、実写V4の単フレームF1を開始条件や重み選択に使わない。顔の全時空間Top16で行った動画単位の小規模検査を参考に、学習の成立と実写での効果判定を分離。以前の実写val小規模検査は不合格のまま保存。
+- 時系列の安定性を判断する目的に合わせ、実写V4の単フレームF1を開始条件や重み選択に使わない。顔の全時空間Top16と同じく、動画単位の小規模検査と実写での目視判定を分離。以前の実写val小規模検査は不合格のまま保存。
 
 実装:
 
-- 専用キューを新設。データ監査、schema、gpu_step、overfit、small_scale、preflightの各成功記録と依存ハッシュを照合してから初期重みから学習。旧キュー、モデル登録、認証済み実装は変更なし。完了後は学習前に固定した実写val 5本各3区間（各4秒）を同じ検出と閾値で単フレーム・20・40 epochの3列に出力。顔のエッジと点のみ。外部平滑化なし。
+- 専用キューでデータ監査、schema、gpu_step、overfit、small_scale、preflight、本学習、レビュー動画生成。実写val 5本から事前固定した各3区間、各4秒を同じ顔検出・閾値で単フレーム、20、40 epochの3列に出力。顔のエッジと点のみ。外部平滑化なし。
 
 #### 2. 学習条件・学習結果
 
 条件:
 
-- V4 r2 FACE 50 EMAと点用DINOを固定。Query 20 EMAから点ヘッド、flow、metadataを更新。合成100動画・30000フレーム・200軌跡のtrainのみ。過去7・現在・未来8、型内1対1、点損失＋速度＋0.5×加速度。AdamW lr 1e-4、warmup 5、cosine、seed 42、micro 16・実効64。40 epoch固定、早期終了・best選択なし。毎epoch last、20 epoch比較重みを保存。
+- V4 r2 FACE 50 EMAと点用DINOを固定。Query 20 EMAから点ヘッド、flow、metadataを更新。合成100動画・30000フレーム・200軌跡のtrainのみ。過去7・現在・未来8、型内1対1、点損失＋速度＋0.5×加速度。AdamW lr 1e-4、warmup 5、cosine、seed 42、micro 16・実効64。40 epoch固定、早期終了・best選択なし。
 
 結果:
 
-- overfit loss 0.34146→0.06265。small_scaleは合成80本を更新候補とし、32更新で実際に67本を使用。別の20本の固定1280フレームで総loss 0.32681→0.21676、速度誤差loss 0.004078→0.002019、加速度誤差loss 0.007282→0.003446。micro 4/8/16はすべて通過。12月28日21時29分JSTに本学習開始。epoch 1の40更新を確認。W&B c3cphj9n。目視判定は未実施。
+- overfit loss 0.34146→0.06265。small_scaleは合成80本を更新候補とし、32更新で実際に67本を使用。別の20本の固定1280フレームで総loss 0.32681→0.21676、速度誤差loss 0.004078→0.002019、加速度誤差loss 0.007282→0.003446。micro 4/8/16すべて通過。
+- 12月28日21時29分〜23時15分JSTに40 epoch、計19128更新を完了。epoch 1→20→40の合成train lossは0.220817→0.084333→0.062754、NMEは0.032269→0.009198→0.006436。最終速度loss 0.000329、加速度loss 0.000575。W&B c3cphj9n同期完了。23時17分に比較動画の生成完了。実写の改善は未判定。
 
 #### 3. 出力・検証・可視化
 
 出力:
 
-- configs/training_queues/temporal_keypoints_video_20261228.json、temporal_keypoints/video_gate.py・video_run.py・video_review.py、docs/temporal_keypoints_video_review_20261228.md、outputs/diagnostics/temporal_keypoints_video_20261228/ のqueue、data、gates、preflight、train。reviewは本学習完了後に生成予定。
+- configs/training_queues/temporal_keypoints_video_20261228.json、temporal_keypoints/video_gate.py・video_run.py・video_review.py、docs/temporal_keypoints_video_review_20261228.md。outputs/diagnostics/temporal_keypoints_video_20261228/ のqueue、data、gates、preflight、train/history.json、train/comparison_epoch20.pt、train/last.pt、review/clip_01.mp4〜clip_15.mp4、review/report.json。
 
 検証と意図:
 
-- Motion C、旧キュー、動画分割・不合格拒否・描画のテスト26件通過。6工程の成功記録とSHAを再検証。PID 325727、GPU、作業先、起動時刻、コマンド、W&B onlineを照合。3時間ごとに監視。実写は揺れ、遅れ・先回り、遮蔽後の復帰、欠落、修正箇所を別々に確認し、判断材料が不足する項目は保留。
+- 関連26テスト通過。12月29日00時32分JST、8工程の成功記録と依存SHA、40件の履歴、20・40 epoch重みのSHAと各128テンソルの有限性、lastのoptimizer、W&B同期ログ、PID 325727の作業先・起動時刻・コマンド・終了とGPU解放を確認。15本全1512フレームの復号・寸法・fpsを確認。clip_04は共通の顔検出なしが56フレームあり、点の欠落の比較から除外。目視で揺れ・追従・遮蔽復帰・欠落を確認するまで判断を保留。完了した動画のみの監視を終了。
 
 #### 4. 結果に対するユーザーの考え・認識
 
