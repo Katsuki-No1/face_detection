@@ -10,6 +10,47 @@
 
 ## 2026-12-28
 
+<!-- dev-journal-entry:start id=temporal-keypoints-replay-20261228 -->
+### 22:10 JST — 5点Motion CにV4 r2実写静止画を併用する比較条件を追加予約
+
+- ID: `temporal-keypoints-replay-20261228`
+- 状態: `in_progress`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 合成動画のみのtemporal_keypoints_video_20261228と同じ初期重み・動画・更新回数で、実写静止画の併用効果を確認。単フレームの正確さと時系列の安定性を目視比較する。現行試行と顔用Motion B〜Eの予約は変更しない。
+
+実装:
+
+- configs/training_queues/temporal_keypoints_replay_20261228.json とtemporal_keypoints/replay_engine.py、replay_train.py、replay_queue.pyを追加。顔用Motion B〜E終了後、GPU排他と空き確認、gpu_step、overfit、small_scale、preflight、train、reviewの順。静止画はV4 r2のtrainのみ。正解楕円から1.25倍の長軸正方形256角に切り出し、追加拡張なし。全点欠落も存在判定の教師に含める。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- V4 r2 FACE epoch 50 EMAと点用DINOを固定。Query epoch 20 EMAから5点ヘッドとMotion C、位置・時刻情報の射影を学習。合成100本30fps、過去7・現在・未来8、1本あたり20窓のうち正解cropと検出crop各10。従来の動画64顔フレームの点損失＋速度＋0.5×加速度に、実写64顔の型内1対1の点損失を係数1で加算。静止画は時間経路をバイパス。両方の勾配を合算後clip 1、AdamWを1回更新。seed42、lr1e-4、wd0.05、warmup5後cosine、40 epoch固定。micro4・8・16を再検査し比較元と同じ16の安全性を確認。20・40 epoch保存、同じ実写15区間でbaseline・動画のみ・実写併用を横並びにする。
+
+結果:
+
+- GPU検査・本学習・比較動画はnot run。12月28日22時09分JST、dataとschema成功後、PID342755で顔用Motion B〜Eの待機を開始。先行する動画のみはepoch16。V4 r2 train 16105枚23774顔、点あり21875顔、点なし1899顔。CPUの同一バッチで動画loss 0.341462は両条件同じ、静止画loss 0.131868、合計0.473330。実写での優劣は未判定。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/diagnostics/temporal_keypoints_replay_20261228/queue/ のdispatch、registered、launch、statusとdata・gates/schemaの各成功記録。dispatch SHA256 c2a333c6ac001f53fca4897a207161bef67cacae153a76ce31d94511a7008510。
+
+検証と意図:
+
+- 画像ハッシュと元動画分割、先行設定、75依存、PID・起動時刻・コマンドとGPU未占有を照合。静止画から5点ヘッドだけに勾配が流れること、動画の速度・加速度・NMEも一致することを確認。関連52テスト通過。追加条件も3時間ごとに監視。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=temporal-keypoints-replay-20261228 -->
+
 <!-- dev-journal-entry:start id=temporal-motion-r2-20261228 -->
 ### 21:36 JST — 全時空間Top16と同じV4 r2初期重み・同じ抽出順で顔用Motion B〜Eを予約
 
