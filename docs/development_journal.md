@@ -10,6 +10,47 @@
 
 ## 2026-12-29
 
+<!-- dev-journal-entry:start id=baseline-ema-promotion-20261229 -->
+### 16:31 JST — V4 r2 FACEのEMA減衰率変更版をローカルbaselineに採用、Motion Cの実写評価範囲を確認
+
+- ID: `baseline-ema-promotion-20261229`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- ユーザー指定により全画面960のFACE・楕円から顔crop 256のQueryへ接続。HEADなし。両段固定、損失・更新なし。顔はval bbox mAP、閾値はV4 r2 val顔F1後に5点の型内1対1全段F1@NME0.10で決定。testでの再選択なし。
+
+実装:
+
+- local_baseline.yamlのFACEにv4_face_ema_official_20261226を採用。Queryは維持。旧登録はhistory/local_baseline_before_ema_promotion_20261229.yamlに保全。AGENTS.mdに以後のbaseline更新候補のEMA使用と開始報告を明記。旧重み、配布版、TensorRTと一時停止中のMotion Eは変更なし。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- 新規学習はnot run。採用はFACE epoch 40 EMA（decay 0.999633、warmups 1000、start 0）、Query epoch 20 EMA（decay 0.9998）。CPU FP32でval 1992枚・test 2060枚を評価。顔閾値0.3924371600151062、点閾値0.619275689125061。
+
+結果:
+
+- test旧→新で楕円mAP 62.206→66.414%、顔F1 95.509→95.394%、全段点F1 95.562→95.489%。旧CUDA FP16との参考差。別途、旧FACE50でのMotion C既存評価を照合。3動画のtest 132枚・734点で動画＋静止画epoch 20の前後入力なし→ありの正解675→600、F1 92.198→85.925%。中央のみ正解あり。隣接フレームの位置精度、揺れの改善や工数は評価対象外。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/diagnostics/baseline_ema_promotion_20261229/{plan.json,completion.json,report.md,promotion.json,smoke.json,pytest.log}、outputs/evaluations/v4_motion_c_20261229/{audit_test.json,context_detail_test.json,report.html}
+
+検証と意図:
+
+- 新旧の登録・重み・val固定閾値を照合。V4と互換評価の両split成功、CPUで実推論と5点有限値を確認。関連テスト38 passed。Motion Eのdispatchと382依存を切替前後に再検証。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=baseline-ema-promotion-20261229 -->
+
 <!-- dev-journal-entry:start id=customer-portrait-display-fix-20261229 -->
 ### 16:24 JST — 顧客版の縦動画の前処理と座標復元を修正しMosaic 7.0.1で確認
 
