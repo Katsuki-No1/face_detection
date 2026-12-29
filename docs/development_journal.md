@@ -10,6 +10,47 @@
 
 ## 2026-12-29
 
+<!-- dev-journal-entry:start id=storage-cleanup-group3-20261229 -->
+### 16:05 JST — 旧検証・推論の整理区分③を削除し、最良重みと再開用重みの保存条件を照合
+
+- ID: `storage-cleanup-group3-20261229`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- ユーザー指定の区分③のみ削除。data/とデータセット、既存の環境、編集用データ、①②④、全チェックポイント、顔crop RGBと通常DINO特徴を保持。
+
+実装:
+
+- 前回のlegacy_review.csvとbroadのsummary.csvを照合。旧動画20件、関連座標等17件、旧評価・検証10,287件とMessenger初回評価のprivate_cache/syn.npyを単一リンク・非シンボリックリンクに限定し、使用中ファイルと現行キューの参照、実体情報とハッシュを確認して削除した。旧評価の一部は当時の重みがなく再現できない。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run
+
+結果:
+
+- not run。全層更新ViT-L FACEはepoch 46保存後に中断し、検証mAP最高の20を採用。学習loss最小45とlast 46は保持。Queryは採用11とlast 16、FACE EMA比較は採用40、loss最小68、last 70を保持。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/diagnostics/storage_cleanup_20261229_group3/ のpreflight.json、removed.jsonl、result.json。
+
+検証と意図:
+
+- 削除前後で10,325件のパスとSHA記録が一致し、対象の残存0件。保護1,212パスの実体情報に変更なし。稼働中のMosaicのwork_activity.sqliteは更新があり同一inodeのみ確認。WSL空き654.65から669.92 GiB、D空き16.74 GiB。WSL停止・圧縮、学習の変更なし。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=storage-cleanup-group3-20261229 -->
+
 <!-- dev-journal-entry:start id=mosaic-ellipse-policy-portrait-investigation-20261229 -->
 ### 15:47 JST — 楕円の回転には11月21日の本人修正版を採用する方針と、縦動画の変形原因
 
