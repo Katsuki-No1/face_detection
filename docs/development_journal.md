@@ -221,10 +221,10 @@
 <!-- dev-journal-entry:end id=legacy-inference-storage-review-20261229 -->
 
 <!-- dev-journal-entry:start id=temporal-keypoints-rgb-review-20261229 -->
-### 15:14 JST — Temporal keypointsの同一15区間を元動画カラーoverlayに出力
+### 16:07 JST — Temporal keypointsの同一15区間を元動画カラーoverlayに出力
 
 - ID: `temporal-keypoints-rgb-review-20261229`
-- 状態: `in_progress`
+- 状態: `completed`
 - 記録元: `Codex`
 - Git: `409180b5711d` (`dirty`)
 
@@ -234,27 +234,31 @@
 
 実装:
 
-- 独立スクリプト scripts/render_temporal_keypoints_rgb_review.py を追加。共通FACE、baseline／動画のみMotion C／動画＋V4 replay Motion Cの3列。CPU float32・4 threads・nice 10。凍結DINOの同一入力出力を共有キャッシュし、予測座標も保存する。
+- 独立スクリプト scripts/render_temporal_keypoints_rgb_review.py を追加。共通FACE、baseline／動画のみMotion C／動画＋V4 replay Motion Cの3列、2880x640、元fps、音声なし。CPU float32・4 threads・nice 10。凍結DINOの同一入力出力を共有キャッシュし、予測座標も保存。既存認証済みソースは変更していない。
 
 #### 2. 学習条件・学習結果
 
 条件:
 
-- not run。学習キュー・認証済みソース・重み・設定は変更せず、既存GPU学習は継続。顔閾値0.38916015625、点閾値0.67578125。
+- not run。学習キュー・既存モデルのソース・重み・設定を変更せず、GPU使用なし。baseline FACE50 EMAとQuery20 EMA、既存Motion Cのepoch20/40。顔閾値0.38916015625、点閾値0.67578125。追加平滑化・補間・誤検出除去なし。
 
 結果:
 
-- CPU推論を開始。全30動画の出力・完全decode検証は進行中。旧GPU autocast版との差をclip別の顔検出数で記録する。
+- 15区間×2 epochの30動画を出力。元動画1512フレーム、描画3024フレーム。CPU計測3223.257秒（53分43秒）。全区間で旧GPU autocast版と顔検出数が一致。ただし座標のbitwise一致は主張しない。正解付き精度評価はN/A（目視レビュー用）。
 
 #### 3. 出力・検証・可視化
 
 出力:
 
-- outputs/diagnostics/temporal_keypoints_replay_20261228/review_rgb/ (plan.json、launch.json、progress.json、README.md、予測座標と動画の出力先)
+- scripts/render_temporal_keypoints_rgb_review.py
+- outputs/diagnostics/temporal_keypoints_replay_20261228/review_rgb/README.md (全30動画へのリンクと列・表示条件)
+- outputs/diagnostics/temporal_keypoints_replay_20261228/review_rgb/success.json (完了・全decode・SHA・区間別検出数・所要時間)
+- 同review_rgb内 plan.json、launch.json、progress.json、visual_check.json、predictions/clip_01.json〜clip_15.json、ep20_clip_01.mp4〜ep40_clip_15.mp4
 
 検証と意図:
 
-- AST構文検査、checkpoint contract・登録・主要ソース・元動画のSHA256、および既存reviewの全出力SHA256を開始時に照合。完了時にも再照合する。
+- AST構文検査済み。全30動画についてH264/yuv420p、解像度、元fps、フレーム数、再生時間、音声なし、完全decodeを確認。clip01とclip13の顔領域のカラー背景・楕円・各モデル点の位置関係を目視確認。
+- checkpoint contract、登録、主要ソース、重み、元動画、既存review全出力のSHA256を処理前後で照合し一致。共有凍結DINOキャッシュは664 hits /166 misses。同一楕円・scoreを3列で維持。新規学習・GPU推論は実施していない。
 
 #### 4. 結果に対するユーザーの考え・認識
 
