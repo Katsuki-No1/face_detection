@@ -10,6 +10,47 @@
 
 ## 2026-12-29
 
+<!-- dev-journal-entry:start id=temporal-keypoints-rgb-review-20261229 -->
+### 15:14 JST — Temporal keypointsの同一15区間を元動画カラーoverlayに出力
+
+- ID: `temporal-keypoints-rgb-review-20261229`
+- 状態: `in_progress`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 既存のedge表示では元映像との位置関係が分かりにくいため、同じ15区間と固定epoch20/40を元映像全体へのカラーoverlayで比較する。
+
+実装:
+
+- 独立スクリプト scripts/render_temporal_keypoints_rgb_review.py を追加。共通FACE、baseline／動画のみMotion C／動画＋V4 replay Motion Cの3列。CPU float32・4 threads・nice 10。凍結DINOの同一入力出力を共有キャッシュし、予測座標も保存する。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run。学習キュー・認証済みソース・重み・設定は変更せず、既存GPU学習は継続。顔閾値0.38916015625、点閾値0.67578125。
+
+結果:
+
+- CPU推論を開始。全30動画の出力・完全decode検証は進行中。旧GPU autocast版との差をclip別の顔検出数で記録する。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/diagnostics/temporal_keypoints_replay_20261228/review_rgb/ (plan.json、launch.json、progress.json、README.md、予測座標と動画の出力先)
+
+検証と意図:
+
+- AST構文検査、checkpoint contract・登録・主要ソース・元動画のSHA256、および既存reviewの全出力SHA256を開始時に照合。完了時にも再照合する。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=temporal-keypoints-rgb-review-20261229 -->
+
 <!-- dev-journal-entry:start id=katsuki-storage-cleanup-20261229 -->
 ### 15:07 JST — Messenger人工遮蔽キャッシュとViT-L検査・復旧重みの整理、同一ファイル4組を共有化
 
