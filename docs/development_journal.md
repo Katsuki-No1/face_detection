@@ -10,6 +10,47 @@
 
 ## 2026-12-29
 
+<!-- dev-journal-entry:start id=katsuki-storage-cleanup-20261229 -->
+### 15:07 JST — Messenger人工遮蔽キャッシュとViT-L検査・復旧重みの整理、同一ファイル4組を共有化
+
+- ID: `katsuki-storage-cleanup-20261229`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 指定の8件と同一内容4組に限定してWSLの容量を確保。再利用する顔crop RGB・通常DINO特徴、本学習重み、ZIP・中間MP4は保持。
+
+実装:
+
+- Messenger E16・E32のsyn.npy、ViT-L全層更新FACE・Queryのoverfitとsmall_scaleの重み、before_resumeの独立したlast.ptとbest_loss.ptを削除。part01.mp4、WIDER検出・点、DINO ViT-B各組はSHA-256照合後、同一内容のファイルをハードリンクで共有。両パスを残したため今後の直接上書きは両方に影響する。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run
+
+結果:
+
+- not run。学習とキューの状態は変更していない。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/diagnostics/storage_cleanup_20261229_katsuki/ 内のpreflight.json、events.jsonl、result.json。
+
+検証と意図:
+
+- Messenger評価完了2件、検査成功4件と本学習成功2件を確認。V4再開キュー全体は別ジョブの失敗でincomplete。対象8件の消失、4組の実体共有とSHA-256、保護927パスの同一性と完了記録8件のハッシュを検証。WSL実空き602.61から654.76 GiBへ増加。解放約52.15 GiB。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=katsuki-storage-cleanup-20261229 -->
+
 <!-- dev-journal-entry:start id=temporal-training-results-20261229 -->
 ### 14:30 JST — V4 r2と時系列の学習成果を集計、実写15区間の比較動画一覧を作成
 
