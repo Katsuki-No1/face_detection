@@ -10,6 +10,47 @@
 
 ## 2026-12-29
 
+<!-- dev-journal-entry:start id=v4-motion-c-eval-20261229 -->
+### 15:44 JST — EMAの差と5点Motion CのV4 r2単フレーム・実写前後付き評価
+
+- ID: `v4-motion-c-eval-20261229`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 実写の5点精度が維持されたかを調べ、静止画併用の効果と前後フレームの効果を区別する。顔EMA変更は同じvalの顔・楕円指標で比較。
+
+実装:
+
+- outputs/evaluations/v4_motion_c_20261229/のinfer.py、context.py、context_shard.py、score.py、detail.py、boot.py、audit.py、context_detail.py、verify.py、report.py。初期値とラベルのSHAを照合して保存済みFACE予測を全条件で共有。前後の検出と5点はCPU FP32。既存の型内1対1採点を使用。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- 学習はnot run。V4 r2全画面ViT-S FACE50 EMA→固定DINO→現行Query20 EMA、合成動画のみ／V4静止画併用のMotion C各20・40 epoch。現行固定閾値0.38916015625/0.67578125、共通0.33/0.70とvalで点閾値再選択を別集計。testで再選択なし。全val1992・test2060枚と、前後が対応するval189・test132枚で中央画像の正解を採点。
+
+結果:
+
+- 顔EMA減衰率0.9999→0.999633。valで現行50→変更40の楕円mAP 61.999→66.689%、顔F1 95.988→96.019%。V4全test単独F1は現行95.549%、動画20/40で80.417/76.741%、併用20/40で95.218/95.082%。実写前後付きtest 3動画群734点は現行92.583%、動画20/40で74.546/69.738%、併用20/40で85.925/84.899%。併用20の同じ132枚単独は92.198%。前後ありで正解→未出力95、位置ずれ7、改善27。揺れ自体は採点不可。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/evaluations/v4_motion_c_20261229/report.html、manifest.json、evidence.json、lock.json、val_presence.json、val_context_presence.json、静止画・実写前後付き予測、比較指標、各区分・失敗例。HTML SHA256 98742fe7873665aeff85327e8624d858b07a62d5020921e4c1f398709359efea。
+
+検証と意図:
+
+- 全4052画像と前後入力338ファイル、重みとデータのハッシュ、元動画分割を照合。各時系列重みで中心出力を既存_fuseと照合。単独経路再計算差は最大0.000123px未満。321枚の結果、閾値固定、差分件数、HTML参照先を確認。Motion EのPID424382はTのまま。学習・登録変更なし。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=v4-motion-c-eval-20261229 -->
+
 <!-- dev-journal-entry:start id=legacy-inference-storage-review-20261229 -->
 ### 15:41 JST — 旧baselineの推論結果・比較動画と評価ファイルの容量調査
 
