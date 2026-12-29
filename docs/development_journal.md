@@ -10,6 +10,47 @@
 
 ## 2026-12-29
 
+<!-- dev-journal-entry:start id=part01-face-motionc40-ema-keypoint-replay20-20261229 -->
+### 16:55 JST — part01の顔3者・キーポイント2者比較を準備、GPU排他解放待ち
+
+- ID: `part01-face-motionc40-ema-keypoint-replay20-20261229`
+- 状態: `blocked`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- ユーザー指定のpart01全10分で学習成果を比較。EMA版はすでに現行baselineへ昇格済みのため、顔は旧baseline FACE50、Motion C r2 epoch40、現行EMA FACE40。Motion Cは学習記録に基づく暫定有望候補で、独立動画valの最優秀とは断定しない。
+
+実装:
+
+- 独立スクリプト scripts/compare_part01_face_ema_temporal_keypoints.py と固定planを追加。顔共通閾値0.33、点は現行EMA FACE40の同一検出・cropを共有し、baseline Query20 EMAと動画＋V4 replay Motion C epoch20を比較。後者は既存実写前後付きvalでTemporal4候補中の条件付きF1最大。test・part01で選択しない。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run。点の共通閾値は現行val固定の顔0.3924371600151062・点0.619275689125061。alpha1、過去7/未来8、カット境界を守る。追加平滑化・補間・誤検出除去なし。既存学習・登録・重みは変更しない。
+
+結果:
+
+- CPU実映像接続確認は16フレームで成功、69.15秒。全18,000フレームのGPU推論と比較動画生成はnot run。停止中Motion E PID424382（start_ticks25888956）がcanonical GPU leaseを保持しているためblocked。最終保存epoch13をSHA照合、停止時epoch14 step45/114は未保存。停止・再開・排他迂回を行っていない。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- overlay/compare_model/part01_face_motionc40_ema_keypoint_replay20_20261229/README.md、plan.json、smoke_cpu.json、blocked.json
+
+検証と意図:
+
+- AST構文検査成功。元動画600秒/30fps/18,000frame/1280x720を確認。登録・重み・checkpoint contract・主要ソースSHAを前後照合。CPUで3顔モデルの読込・実推論と2点モデルの同一顔対応を確認。Motion EのPID・開始時刻・cwd・停止状態・ロック保持・epoch13重みを照合。GPU利用は明示的な解放後に再確認する。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=part01-face-motionc40-ema-keypoint-replay20-20261229 -->
+
 <!-- dev-journal-entry:start id=baseline-ema-promotion-20261229 -->
 ### 16:31 JST — V4 r2 FACEのEMA減衰率変更版をローカルbaselineに採用、Motion Cの実写評価範囲を確認
 
