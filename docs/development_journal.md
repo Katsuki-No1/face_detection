@@ -10,6 +10,47 @@
 
 ## 2026-12-29
 
+<!-- dev-journal-entry:start id=motion-c-alpha-20261229 -->
+### 17:17 JST — 5点 Motion C 実験A　時系列残差の係数を変えたV4評価と同期overlay
+
+- ID: `motion-c-alpha-20261229`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 旧全画面FACE50 EMA→固定DINO→中央特徴＋α×時系列残差→合成動画とV4静止画で学習したQuery epoch20。αは0、0.1、0.25、0.5、0.75、1。HEADなし。全て固定、追加損失なし。実写の前7・後8フレームを最大とし、中央のみV4の正解で採点。型内1対1、目鼻口角2対1対2の全段F1@NME0.10。valで順位を固定。
+
+実装:
+
+- 前回と同じ切替前の顔重みと顔0.38916015625・点0.67578125を使用。全条件で顔検出と残差を共有。実装はoutputs/evaluations/motion_c_alpha_20261229/内。CPU並列度で前回と小差が出たため同一入力で元の融合経路と各顔を照合して再計測。6条件を同じ15区間で同期表示。顔楕円内の輪郭を表示し、区間ごとに固定倍率。追加平滑化なし。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- 学習はnot run。CPU FP32、seed 42。旧登録参照。新baseline、停止中の学習、重みは変更なし。
+
+結果:
+
+- α順でval（5動画群189枚296顔1042点）のF1は93.601、93.490、93.308、92.865、91.346、86.854%。test（3動画群132枚243顔734点）は92.198、92.607、93.088、92.800、90.121、85.925%。α0.25は0比でtest全3群で改善、valは5群中4群で低下。testの正解点14回復・5脱落。α0がval最高。点の時間安定性は目視判断。testでの再選択や昇格なし。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/evaluations/motion_c_alpha_20261229/ の index.html、MotionC_alpha.mp4、clips/、results.csv、protocol.json、validation.json、val_metrics.json、test_metrics.json、success.json。実行はsweep.sh、overlay_infer.py、movies.sh、evaluate.py、publish.py、check_outputs.py。初期試行のcontext_とpaired_は集計外。
+
+検証と意図:
+
+- 前後入力338ファイルと重みの照合、前回のα0と1でF1一致。α1の前回との差は座標最大0.159px未満、存在確率差0.00181未満で判定変化0。各動画を全コマ復号し、結合版1920×1080、1512コマ、60.012秒。プレーヤー操作は模擬DOMで確認。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=motion-c-alpha-20261229 -->
+
 <!-- dev-journal-entry:start id=part01-face-motionc40-ema-keypoint-replay20-20261229 -->
 ### 16:55 JST — part01の顔3者・キーポイント2者比較を準備、GPU排他解放待ち
 
