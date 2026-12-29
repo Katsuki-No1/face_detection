@@ -8,6 +8,49 @@
 
 <!-- development-journal-entries -->
 
+## 2026-12-29
+
+<!-- dev-journal-entry:start id=temporal-training-results-20261229 -->
+### 14:30 JST — V4 r2と時系列の学習成果を集計、実写15区間の比較動画一覧を作成
+
+- ID: `temporal-training-results-20261229`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 顔の楕円・時系列誤差と実写の作業負担を分けて検討する。実写の改善は目視と修正時間の比較まで保留。
+
+実装:
+
+- 保存済み学習履歴から顔を同一epochと5 epoch平均で集計。5点の小規模検証、本学習、静止画val・testを分離。既存動画を区間ごとにリンク。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- 既存のV4 r2 FACE 50 EMA、顔13区間＋実写、5点はQuery 20 EMAから合成100本と静止画併用の2条件。seed42、40 epoch固定。追加学習・推論はnot run。
+
+結果:
+
+- 顔はTop16・Motion B/C/D完了。36〜40 epoch平均でCの速度と加速度、Dの楕円が低い。Eは14 epoch目の一時停止維持。5点2条件は各19128更新完了。合成20本の32更新検査では速度損失50.5〜51.5%低下。実写の揺れ改善は未判定。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- docs/temporal_training_results_20261229.md。outputs/diagnostics/temporal_motion_r2_20261228、temporal_top16_20261225、temporal_keypoints_video_20261228、temporal_keypoints_replay_20261228、baseline_refresh_r2_comparison、outputs/evaluations/r129_v4_c_points_20261219の記録とV4各学習履歴を使用。
+
+検証と意図:
+
+- 登録の重みと報告書、時系列7条件の保存重みのSHA、履歴件数、5点の更新数・動画フレーム数・学習率一致、合成検査の共通20本、49リンクの実在を確認。停止中PID424382のTと14 epoch目の最終記録45/114 stepが不変。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=temporal-training-results-20261229 -->
+
 ## 2026-12-28
 
 <!-- dev-journal-entry:start id=replay-before-face-20261228 -->
