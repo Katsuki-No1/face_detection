@@ -10,6 +10,48 @@
 
 ## 2026-12-29
 
+<!-- dev-journal-entry:start id=customer-portrait-display-fix-20261229 -->
+### 16:24 JST — 顧客版の縦動画の前処理と座標復元を修正しMosaic 7.0.1で確認
+
+- ID: `customer-portrait-display-fix-20261229`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 回転行列付きの入力はFFmpegが正立させるため、解析動画と公開SQLiteで表示寸法を使用する。記録座標への変換はMosaicのRO-04・OP-29に合わせ、取込時の1回に限る。元の映像、既存案件、モデル、TensorRT、Mosaicの補間は変更しない。
+
+実装:
+
+- Kenshy18/Inference_deployment main a0acf986をWSL内の独立ブランチfix/portrait-display-geometryに取得。FFprobeの表示行列優先、rotateタグ補助、90度と270度の幅高さ交換、正立済み解析動画の検査、表示寸法への復元と履歴、回転付き旧処理の再開防止、仕様とテストを追加。読込試験はMosaic develop 5f08ea69を独立環境で実行。外部公開と顧客環境への展開は未実施。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run。合成動画の輪郭を入力。V3後処理・座標変換とMosaic取込を検証。
+
+結果:
+
+- not run。学習・実写モデル推論なし。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/implementation_checks/portrait_20261229/ 配下の Inference_deployment、portrait-display-geometry.patch、verification.md、portrait-verified.zip、validated/{90,-90,0}/mosaic/{Mosaic.png,passed.json,measured.json}、verify.py、studio_check.py、verify_studio.sh
+
+検証と意図:
+
+- 修正前は90度の表示寸法が1920×1080のまま失敗、修正後に成功。子プロセスのOpenCV探索と専用ネイティブ依存を検証用に解決し、orchestration 143件とサブテスト38件、後処理関連28件通過。パッチ適用検査とZIP検査成功。
+- 回転90度・270度・回転なしの3本（各36フレーム）の元動画とSQLiteをMosaic本体に読み込み。全顔216件の輪郭と13キーを確認。表示1080×1920の設計図形に対し中心最大1.232px以内、半径1.947px以内、斜め楕円角度0.036度以内、円の最大長短軸比1.00023未満。顧客の実ファイルでは未検証。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=customer-portrait-display-fix-20261229 -->
+
 <!-- dev-journal-entry:start id=storage-cleanup-124-20261229 -->
 ### 16:21 JST — 整理区分①②④のキャッシュ・旧拡張と比較学習重みを削除し、検証bestを保持
 
