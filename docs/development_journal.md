@@ -10,6 +10,47 @@
 
 ## 2026-12-29
 
+<!-- dev-journal-entry:start id=storage-cleanup-124-20261229 -->
+### 16:21 JST — 整理区分①②④のキャッシュ・旧拡張と比較学習重みを削除し、検証bestを保持
+
+- ID: `storage-cleanup-124-20261229`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 指定の①②④に範囲を限定。ViT-L全層更新と追加FACE EMAは再学習予定なしのため検証性能bestのみ保持。追加FACE EMAの事前検査は2件とも削除する指定。データセット、現行・旧baseline、Temporalや事前学習の重み、環境本体は対象外。
+
+実装:
+
+- 前回の一覧と現在の件数・割当・登録・リンク・使用中プロセスを照合。①のキャッシュ、②のConda未使用175パッケージと旧拡張4版を整理。④はViT-L FACEのlastと復旧用の同一実体の別名、best_loss、Queryのlast、追加EMAのlast・best_loss・事前検査2件を削除。該当実験の最終保存時点への再開はできなくなる。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run
+
+結果:
+
+- not run。Temporalの一時停止を維持。WSL停止・仮想ディスク圧縮は実施せず。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/diagnostics/storage_cleanup_20261229_124/ の preflight.json、inventory.json.gz、events.jsonl.gz、result.json。
+
+検証と意図:
+
+- 対象97,630パスの記録一致と残存0を確認。割当47.56 GiB、WSL実空き669.59から717.21 GiB、D実空き16.74 GiB。保護した922パスの実体情報は不変。ViT-L FACE epoch20、Query epoch11、追加FACE EMA epoch40の検証bestと成功記録のSHA一致。現行拡張のpackage.jsonとCondaの登録数、.venvでのPyTorch・NumPy・OpenCV・PyYAMLの読み込みを確認。GPU実行なし。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=storage-cleanup-124-20261229 -->
+
 <!-- dev-journal-entry:start id=storage-cleanup-group3-20261229 -->
 ### 16:05 JST — 旧検証・推論の整理区分③を削除し、最良重みと再開用重みの保存条件を照合
 
