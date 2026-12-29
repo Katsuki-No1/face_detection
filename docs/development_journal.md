@@ -95,10 +95,10 @@
 <!-- dev-journal-entry:end id=temporal-keypoints-replay-20261228 -->
 
 <!-- dev-journal-entry:start id=temporal-motion-r2-20261228 -->
-### 12:40 JST — 顔用Motion Dの20 epoch比較重みと本学習の進捗確認
+### 14:25 JST — 顔用Motion D完了、ユーザー指示でMotion Eの14 epoch目を一時停止
 
 - ID: `temporal-motion-r2-20261228`
-- 状態: `in_progress`
+- 状態: `blocked`
 - 記録元: `Codex`
 - Git: `409180b5711d` (`dirty`)
 
@@ -118,17 +118,17 @@
 
 結果:
 
-- 12月28日21時35分に当初登録。22時35分に5点実写併用の後続として再登録。先行の完了確認後にB〜E全16ゲート成功。12月29日01時50分JSTにB本学習開始。05時11分にBが40 epoch完了。epoch 1→20→40の動画lossは22.4461→13.4085→10.7844、静止画lossは22.1735→16.9902→16.3469、楕円lossは0.08727→0.03644→0.02664。05時11分にC開始。08時42分にCが40 epoch完了。epoch 1→20→40の動画lossは22.4274→13.2646→10.9456、静止画lossは22.1496→16.9647→16.3128、楕円lossは0.08648→0.03440→0.02690。08時42分にD開始。12時40分JSTに39/40 epoch進行中。epoch 1→20→38の動画lossは22.4472→13.3264→11.1702、静止画lossは22.1821→16.9774→16.6749、楕円lossは0.08655→0.03497→0.02589。Eは全ゲート通過済みで順番待ち。障害・依存保留なし。
+- 12月28日21時35分に当初登録。22時35分に5点実写併用の後続として再登録。先行の完了確認後にB〜E全16ゲート成功。12月29日01時50分JSTにB本学習開始。05時11分にBが40 epoch完了。epoch 1→20→40の動画lossは22.4461→13.4085→10.7844、静止画lossは22.1735→16.9902→16.3469、楕円lossは0.08727→0.03644→0.02664。05時11分にC開始。08時42分にCが40 epoch完了。epoch 1→20→40の動画lossは22.4274→13.2646→10.9456、静止画lossは22.1496→16.9647→16.3128、楕円lossは0.08648→0.03440→0.02690。08時42分にD開始。12時47分にDが40 epoch完了。動画loss 10.9225、静止画loss 16.3182、楕円loss 0.02545。12時47分にE開始。14時25分JSTにユーザー指示でEをSIGSTOP。最終記録は14/40 epochの45/114 step、保存済みは13 epoch（動画loss 14.6568）。障害なし。再開指示まで停止を維持し自動再開しない。
 
 #### 3. 出力・検証・可視化
 
 出力:
 
-- configs/training_plans/temporal_motion_r2_20261228.json、outputs/diagnostics/temporal_motion_r2_20261228/queue/{dispatch,registered,launch,status,handoff,current}.json、各ゲートのsuccess.jsonとreport.json。現行dispatch SHA256 0c981db6f9b932e023d88d583e2e70fbeb34072edff41339d921223d62732c35。B/train/のhistory、progress.json、comparison_epoch20.ptとlast.ptを確認。epoch 20のSHA256 c81feb956aeffdd5e708153af799f1d64640ba071d2d7d2528ba15ee2d56e509。W&B um274bjv。B/train/last.pt（40 epoch）SHA256 99400cdfa3a5b9b93f50fd59a85b4dea2e448eb93cb65acafe9ae2655126ea3b。queue/train_B_success.json、C/train/のhistory、progress.json、last.pt、W&B 64oq5cui。queue/train_C_success.json、C/train/comparison_epoch20.ptのSHA256 fa38a97371d8eb7e1d49cfa83629545584e085c8e22635392c853f0f86e0b956、C/train/last.ptのSHA256 f0baa7a812418fd275da55c52851db006c52b8cc10224d0413073bbec4ec2495。D/train/のhistory、progress.json、last.pt、W&B 8qc1i3b7。D/train/comparison_epoch20.ptのSHA256 e299c55ad1e41be02fd9cb459f1db6e5c15956619a3c98045e51e9dbbb9d405f。全条件終了後にcomparison.jsonを出力予定。
+- configs/training_plans/temporal_motion_r2_20261228.json、outputs/diagnostics/temporal_motion_r2_20261228/queue/{dispatch,registered,launch,status,handoff,current}.json、各ゲートのsuccess.jsonとreport.json。現行dispatch SHA256 0c981db6f9b932e023d88d583e2e70fbeb34072edff41339d921223d62732c35。B/train/のhistory、progress.json、comparison_epoch20.ptとlast.ptを確認。epoch 20のSHA256 c81feb956aeffdd5e708153af799f1d64640ba071d2d7d2528ba15ee2d56e509。W&B um274bjv。B/train/last.pt（40 epoch）SHA256 99400cdfa3a5b9b93f50fd59a85b4dea2e448eb93cb65acafe9ae2655126ea3b。queue/train_B_success.json、C/train/のhistory、progress.json、last.pt、W&B 64oq5cui。queue/train_C_success.json、C/train/comparison_epoch20.ptのSHA256 fa38a97371d8eb7e1d49cfa83629545584e085c8e22635392c853f0f86e0b956、C/train/last.ptのSHA256 f0baa7a812418fd275da55c52851db006c52b8cc10224d0413073bbec4ec2495。D/train/のhistory、progress.json、last.pt、W&B 8qc1i3b7。D/train/comparison_epoch20.ptのSHA256 e299c55ad1e41be02fd9cb459f1db6e5c15956619a3c98045e51e9dbbb9d405f。D/train/last.pt SHA256 4addcd5646eb54dd6a5ec88fcd416d750ce68c2c435f111fc83cc085bb193706。E/train/last.pt SHA256 fb206d01712d8e07ad0375f043de967d828c94d66c042d301e0370e25ab212a8、W&B pncxryb4、user_pause_20261229_1425.json。comparison.jsonは未作成。
 
 検証と意図:
 
-- 既存Top16の4ゲート、本学習、40件の履歴、20・40 epoch重みとoptimizer、r2の全40 epochの静止画抽出顔数を照合。B〜Eの各検出器とEの一次検出器で初期813テンソルがr2 EMAと完全一致。テスト48件通過。順序変更後の55テストも通過。382依存、先行の完了記録、16ゲート、監視PID353055・D学習PID420298の開始時刻とコマンド・作業先、B・C成功記録とW&B同期完了、D同期開始、B・Cの各40件とDの38件の履歴、B・Cの20・40 epochとDの20・38 epochの重み、optimizerと契約を照合。GPU約15.4GiB、D実空き約17GiB。実写目視による優劣は未判定。
+- 既存Top16の4ゲート、本学習、40件の履歴、20・40 epoch重みとoptimizer、r2の全40 epochの静止画抽出顔数を照合。B〜Eの各検出器とEの一次検出器で初期813テンソルがr2 EMAと完全一致。テスト48件通過。順序変更後の55テストも通過。382依存、16ゲート、B〜Dの成功と各40件、Eの13件の履歴、D・Eのlastの重み、optimizer、乱数状態と契約を確認。親も同時に止めると停止が維持されなかったため、Eの子PID424382（開始ticks 25888956）単独で停止、全スレッドT・進捗不変・GPUメモリと共通ロック保持を確認。親PID353055はdo_wait、queue/status.jsonのrunning表示は停止前の値。再開時はユーザー指示とPID・開始時刻・コマンド・cwd・排他・依存を確認。同一プロセスの継続が可能。目視未実施。
 
 #### 4. 結果に対するユーザーの考え・認識
 
