@@ -10,6 +10,47 @@
 
 ## 2026-12-29
 
+<!-- dev-journal-entry:start id=storage-review-broad-20261229 -->
+### 15:47 JST — ホーム全体の整理可能容量をデータセットと学習・推論環境の保持を前提に調査
+
+- ID: `storage-review-broad-20261229`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- データセット、data/、入力、教師、編集用SQLite、環境本体、採用重み、再開用lastと共有キャッシュを除外。学習・推論・削除・移動・圧縮なし。
+
+実装:
+
+- ホームの通常ファイルを実体単位で集計。前回CSVのうちdata/を除く10,324件の実体番号と割当サイズを再照合。Condaの環境登録、リンク、VS Codeの旧版記録、プロセス、モデルとキューの参照を確認。既存環境の実行試験は行っていない。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run
+
+結果:
+
+- not run。学習の起動・停止・再開なし。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/diagnostics/storage_review_20261229_broad/summary.csv と locations.csv。各場所の該当分を集計した調査結果で、フォルダ全体の削除を指示するものではない。
+
+検証と意図:
+
+- 2つのCSVを再読し、割当バイト合計の一致を確認。キャッシュ等22.47 GiB、追加確認が必要な旧パッケージ等9.14 GiB、旧検証等15.27 GiBで累計46.87 GiB。採用重みとは別の検証・最小損失重みを含めると53.02 GiB。全層更新ViT-LのFACE・Queryと追加FACE EMAの採用重みは学習成功記録のSHAに一致。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=storage-review-broad-20261229 -->
+
 <!-- dev-journal-entry:start id=v4-motion-c-eval-20261229 -->
 ### 15:44 JST — EMAの差と5点Motion CのV4 r2単フレーム・実写前後付き評価
 
