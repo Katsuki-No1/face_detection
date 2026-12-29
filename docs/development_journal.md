@@ -10,6 +10,47 @@
 
 ## 2026-12-29
 
+<!-- dev-journal-entry:start id=legacy-inference-storage-review-20261229 -->
+### 15:41 JST — 旧baselineの推論結果・比較動画と評価ファイルの容量調査
+
+- ID: `legacy-inference-storage-review-20261229`
+- 状態: `completed`
+- 記録元: `Codex`
+- Git: `409180b5711d` (`dirty`)
+
+#### 1. 設計意図・判断根拠
+
+- 直前V4、顧客版V3、それ以前の試行を対象に、推論用の重み・環境、編集済みSQLite、入力素材、比較元、登録と学習依存を残した場合の容量を見積もる。削除・移動・圧縮なし。
+
+実装:
+
+- 登録4版の参照、現在のキューと設定、コード、使用中のファイル、ハードリンク、SQLite 81件内のパス文字列を調査。割当サイズを実体単位で集計。CSVのAは旧比較動画、Bはその関連予測等、Cは検証明細や中間キャッシュ、Dは保留。静的調査で、動的参照と再生成の完全性は保証しない。
+
+#### 2. 学習条件・学習結果
+
+条件:
+
+- not run
+
+結果:
+
+- not run。学習と推論の実行なし。
+
+#### 3. 出力・検証・可視化
+
+出力:
+
+- outputs/diagnostics/storage_review_20261229_legacy/legacy_review.csv
+
+検証と意図:
+
+- CSVを再読し10,491件を確認。A 25件6.45 GiB、B 21件1.96 GiB、C 10,287件9.56 GiB、候補合計17.97 GiB。保留158パスは実体計11.81 GiB。V4 r2・直前V4・V3のFACEとQueryの登録重みおよび設定のSHA一致を確認。V3昇格前の登録では両重みが当時のパスにない。旧比較を再現できない可能性あり。
+
+#### 4. 結果に対するユーザーの考え・認識
+
+> 未記入（結果確認後、ユーザー本人の言葉を追記する）
+<!-- dev-journal-entry:end id=legacy-inference-storage-review-20261229 -->
+
 <!-- dev-journal-entry:start id=temporal-keypoints-rgb-review-20261229 -->
 ### 15:14 JST — Temporal keypointsの同一15区間を元動画カラーoverlayに出力
 
